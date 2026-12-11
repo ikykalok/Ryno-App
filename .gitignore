@@ -1,0 +1,56 @@
+*.iml
+.gradle
+.gradle/
+/local.properties
+local.properties
+/.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+.cxx/
+.kotlin/
+/.kotlin
+
+# Build outputs & binaries (never commit APKs/AABs)
+build/
+app/build/
+androidApp/build/
+composeApp/build/
+cast/build/
+cast-empty/build/
+crashlytics/build/
+crashlytics-empty/build/
+lastfm/build/
+lastfm-empty/build/
+*/build/
+*.apk
+*.aab
+/output/
+output/
+release_output/
+
+# Signing keys & secrets (public repository protection)
+*.jks
+*.keystore
+keystore.properties
+
+# Logs & crash dumps
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# Raw icon sources & local screenshots
+New icon/
+Screenshots/
+
+# Reference source repositories (never commit)
+BitChord-main/
+ArchiveTune-main/
+PixelMusic-main/
+Apktool-main/
+.github/workflows/
+
+# Ensure Gradle wrapper JAR is always tracked
+!gradle/wrapper/gradle-wrapper.jar

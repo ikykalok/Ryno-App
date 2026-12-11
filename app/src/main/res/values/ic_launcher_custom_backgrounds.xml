@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_pop_art_marilyn_background">#FE8F86</color>
+    <color name="ic_launcher_emerald_muse_background">#CED0D4</color>
+    <color name="ic_launcher_starlight_smile_background">#242329</color>
+    <color name="ic_launcher_crimson_royal_background">#172025</color>
+    <color name="ic_launcher_golden_aura_background">#8F5426</color>
+    <color name="ic_launcher_amber_glow_background">#593A27</color>
+    <color name="ic_launcher_coastal_sun_background">#815E51</color>
+    <color name="ic_launcher_scarlet_grace_background">#172025</color>
+    <color name="ic_launcher_retro_shades_background">#A6C2BB</color>
+</resources>
