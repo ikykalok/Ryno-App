@@ -50,7 +50,6 @@ BitChord-main/
 ArchiveTune-main/
 PixelMusic-main/
 Apktool-main/
-.github/workflows/
 
 # Ensure Gradle wrapper JAR is always tracked
 !gradle/wrapper/gradle-wrapper.jar

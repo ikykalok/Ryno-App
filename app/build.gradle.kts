@@ -136,7 +136,7 @@ android {
         keystorePropsFile.inputStream().use { keystoreProps.load(it) }
       }
 
-      val envKeystorePath = System.getenv("KEYSTORE_PATH")
+      val envKeystorePath = System.getenv("KEYSTORE_PATH") ?: System.getenv("KEYSTORE_FILE")
       val propKeystorePath = keystoreProps.getProperty("storeFile")
       val rynoKeystore = rootProject.file("ryno-release.jks")
       val keystoreFile = rootProject.file("keystore.jks")
@@ -172,7 +172,12 @@ android {
       isShrinkResources = true
       isCrunchPngs = false
       isDebuggable = false
-      signingConfig = signingConfigs.getByName("release")
+      val releaseSigning = signingConfigs.getByName("release")
+      signingConfig = if (releaseSigning.storeFile?.exists() == true) {
+        releaseSigning
+      } else {
+        signingConfigs.getByName("debug")
+      }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       buildConfigField("String", "ARCHITECTURE", "\"release\"")
     }
