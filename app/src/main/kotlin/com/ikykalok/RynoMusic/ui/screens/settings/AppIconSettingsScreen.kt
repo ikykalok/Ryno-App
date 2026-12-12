@@ -19,7 +19,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.runtime.produceState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -222,81 +226,81 @@ fun AppIconSettingsScreen(
         )
       ).sortedBy { it.title.lowercase() }
 
-    Column(
+    LazyColumn(
       modifier =
         Modifier.fillMaxSize()
           .background(MaterialTheme.colorScheme.surface)
-          .verticalScroll(rememberScrollState())
           .windowInsetsPadding(
             LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal)
           )
           .padding(innerPadding)
           .padding(horizontal = 16.dp)
     ) {
-      Spacer(modifier = Modifier.height(8.dp))
+      item(key = "header") {
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+          text = "Choose your launcher icon",
+          style = MaterialTheme.typography.titleMedium,
+          color = MaterialTheme.colorScheme.primary,
+          fontWeight = FontWeight.Bold,
+          modifier = Modifier.padding(bottom = 12.dp, start = 4.dp)
+        )
+      }
 
-      Text(
-        text = "Choose your launcher icon",
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(bottom = 12.dp, start = 4.dp)
-      )
-
-      Column(modifier = Modifier.fillMaxWidth()) {
-        icons.forEachIndexed { index, option ->
-          val shape =
-            when {
-              icons.size == 1 -> RoundedCornerShape(24.dp)
-              index == 0 ->
-                RoundedCornerShape(
-                  topStart = 24.dp,
-                  topEnd = 24.dp,
-                  bottomStart = 4.dp,
-                  bottomEnd = 4.dp
-                )
-              index == icons.size - 1 ->
-                RoundedCornerShape(
-                  topStart = 4.dp,
-                  topEnd = 4.dp,
-                  bottomStart = 24.dp,
-                  bottomEnd = 24.dp
-                )
-              else -> RoundedCornerShape(4.dp)
-            }
-
-          Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = shape,
-            colors =
-              CardDefaults.cardColors(
-                containerColor =
-                  if (appIconType == option.type)
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                  else MaterialTheme.colorScheme.surfaceContainerHigh
-              ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-          ) {
-            AppIconRow(
-              option = option,
-              isSelected = (appIconType == option.type),
-              onClick = { handleIconChange(option.type) }
-            )
+      itemsIndexed(items = icons, key = { _, opt -> opt.type.name }) { index, option ->
+        val shape =
+          when {
+            icons.size == 1 -> RoundedCornerShape(24.dp)
+            index == 0 ->
+              RoundedCornerShape(
+                topStart = 24.dp,
+                topEnd = 24.dp,
+                bottomStart = 4.dp,
+                bottomEnd = 4.dp
+              )
+            index == icons.size - 1 ->
+              RoundedCornerShape(
+                topStart = 4.dp,
+                topEnd = 4.dp,
+                bottomStart = 24.dp,
+                bottomEnd = 24.dp
+              )
+            else -> RoundedCornerShape(4.dp)
           }
 
-          if (index < icons.size - 1) {
-            Spacer(modifier = Modifier.height(2.dp))
-          }
+        Card(
+          modifier = Modifier.fillMaxWidth(),
+          shape = shape,
+          colors =
+            CardDefaults.cardColors(
+              containerColor =
+                if (appIconType == option.type)
+                  MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+                else MaterialTheme.colorScheme.surfaceContainerHigh
+            ),
+          elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        ) {
+          AppIconRow(
+            option = option,
+            isSelected = (appIconType == option.type),
+            onClick = { handleIconChange(option.type) }
+          )
+        }
+
+        if (index < icons.size - 1) {
+          Spacer(modifier = Modifier.height(2.dp))
         }
       }
 
-      Spacer(
-        modifier =
-          Modifier.windowInsetsPadding(
-            LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
-          )
-      )
-      Spacer(modifier = Modifier.height(16.dp))
+      item(key = "footer") {
+        Spacer(
+          modifier =
+            Modifier.windowInsetsPadding(
+              LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
+            )
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+      }
     }
   }
 }
@@ -318,10 +322,16 @@ fun AppIconRow(option: AppIconOption, isSelected: Boolean, onClick: () -> Unit) 
     verticalAlignment = Alignment.CenterVertically
   ) {
     val context = LocalContext.current
-    val bitmap =
-      remember(option.iconRes) {
-        val drawable = ContextCompat.getDrawable(context, option.iconRes)
-        drawable?.toBitmap(width = 192, height = 192)?.asImageBitmap()
+    val bitmap by
+      produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        initialValue = null,
+        key1 = option.iconRes
+      ) {
+        value =
+          withContext(Dispatchers.IO) {
+            val drawable = ContextCompat.getDrawable(context, option.iconRes)
+            drawable?.toBitmap(width = 120, height = 120)?.asImageBitmap()
+          }
       }
 
     Box(

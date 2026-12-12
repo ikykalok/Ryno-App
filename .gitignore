@@ -35,6 +35,10 @@ release_output/
 *.jks
 *.keystore
 keystore.properties
+RYNO_KEYSTORE_BACKUP*.txt
+
+# Reference source repositories (never commit)
+orignal app/
 
 # Logs & crash dumps
 *.log

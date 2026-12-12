@@ -116,7 +116,6 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     }
 
     AppContextHolder.initialize(this)
-    NewEpisodesWorker.schedule(this)
     com.ikykalok.RynoMusic.utils.cipher.CipherDeobfuscator.initialize(this)
     com.ikykalok.RynoMusic.utils.YTPlayerUtils.initialize()
 
@@ -125,6 +124,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     }
 
     applicationScope.launch(Dispatchers.IO) {
+      NewEpisodesWorker.schedule(this@App)
       cachedCoilCacheSize =
         dataStore.data
           .map {
@@ -363,19 +363,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
   @Volatile private var cachedCoilCacheSize: Int? = null
 
   override fun newImageLoader(context: PlatformContext): ImageLoader {
-    val cacheSize =
-      cachedCoilCacheSize
-        ?: runBlocking {
-          dataStore.data
-            .map {
-              (try {
-                it[MaxImageCacheSizeKey]
-              } catch (e: Exception) {
-                null
-              }) ?: 512
-            }
-            .first()
-        }
+    val cacheSize = cachedCoilCacheSize ?: 512
     return ImageLoader.Builder(this)
       .apply {
         crossfade(true)
