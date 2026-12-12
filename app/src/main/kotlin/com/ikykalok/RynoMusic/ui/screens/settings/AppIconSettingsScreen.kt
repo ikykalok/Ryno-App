@@ -339,9 +339,9 @@ fun AppIconRow(option: AppIconOption, isSelected: Boolean, onClick: () -> Unit) 
       modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)),
       contentAlignment = Alignment.Center
     ) {
-      if (bitmap != null) {
+      bitmap?.let { loadedBitmap ->
         Image(
-          bitmap = bitmap,
+          bitmap = loadedBitmap,
           contentDescription = null,
           modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp))
         )
