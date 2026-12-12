@@ -4,7 +4,20 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'README.md'
+      - 'LICENSE'
+      - 'docs/**'
   workflow_dispatch:
+    inputs:
+      version_override:
+        description: 'Optional: Custom version (e.g. 1.0.1) — leave empty to auto-detect'
+        required: false
+        default: ''
+      gradle_task_override:
+        description: 'Optional: Custom Gradle task (default: assembleArm64FossRelease)'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -13,104 +26,302 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  APP_NAME: "Ryno Music"
+  DEFAULT_GRADLE_TASK: "assembleArm64FossRelease"
+  FALLBACK_GRADLE_TASK: "assembleRelease"
+  NDK_VERSION: "28.2.13676358"
+  CMAKE_VERSION: "3.22.1"
+
 jobs:
   build-and-release:
-    name: Build & Release APK
+    name: Build, Sign & Release APK
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
-      - name: Checkout Repository
+      - name: 1. Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Set up JDK 21
+      - name: 2. Set up JDK 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Setup Gradle
+      - name: 3. Setup Gradle Caching
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
 
-      - name: Install Required NDK & CMake
+      - name: 4. Configure Android SDK, Licenses, NDK & CMake
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358" "cmake;3.22.1"
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
-      - name: Decode Release Keystore
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > "${{ runner.temp }}/ryno-release.jks"
-            echo "KEYSTORE_PATH=${{ runner.temp }}/ryno-release.jks" >> "$GITHUB_ENV"
-            echo "Official release keystore decoded."
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --install "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}" || \
+              echo "Warning: Requested NDK/CMake skipped; Gradle will resolve required versions automatically."
           else
-            echo "No KEYSTORE_BASE64 secret found; using fallback signing."
+            echo "Warning: sdkmanager not found at $SDKMANAGER; relying on preinstalled SDK."
           fi
 
-      - name: Extract App Metadata
+      - name: 5. Extract App Metadata (Version, Tag, Title & APK Name)
+        shell: bash
         run: |
-          VERSION=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')
-          APP_NAME="Ryno Music"
+          VERSION="${{ github.event.inputs.version_override }}"
+
+          # 1) Try app/build.gradle.kts
+          if [ -z "$VERSION" ] && [ -f "app/build.gradle.kts" ]; then
+            LINE=$(grep -E 'versionName\s*=' app/build.gradle.kts | head -n1 || true)
+            VERSION=$(echo "$LINE" | grep -oE '"[^"]+"' | head -n1 | tr -d '"' | tr -d '\r\n ' || true)
+          fi
+
+          # 2) Try app/build.gradle (Groovy)
+          if [ -z "$VERSION" ] && [ -f "app/build.gradle" ]; then
+            LINE=$(grep -E 'versionName' app/build.gradle | head -n1 || true)
+            VERSION=$(echo "$LINE" | grep -oE "[\"'][^\"']+[\"']" | head -n1 | tr -d "\"'\r\n " || true)
+          fi
+
+          # 3) Try gradle/libs.versions.toml
+          if [ -z "$VERSION" ] && [ -f "gradle/libs.versions.toml" ]; then
+            LINE=$(grep -iE '^(appVersion|versionName)\s*=' gradle/libs.versions.toml | head -n1 || true)
+            VERSION=$(echo "$LINE" | grep -oE '"[^"]+"' | head -n1 | tr -d '"' | tr -d '\r\n ' || true)
+          fi
+
+          # 4) Try gradle.properties
+          if [ -z "$VERSION" ] && [ -f "gradle.properties" ]; then
+            VERSION=$(grep -iE '^(VERSION_NAME|APP_VERSION)\s*=' gradle.properties | head -n1 | cut -d'=' -f2 | tr -d '"\r\n ' || true)
+          fi
+
+          # 5) Safe fallback so release never breaks
+          if [ -z "$VERSION" ]; then
+            VERSION="1.0.${GITHUB_RUN_NUMBER}"
+            echo "Version not found in gradle files; using fallback version: $VERSION"
+          fi
+
+          # Remove leading 'v' if already present (prevents vv1.0.0)
+          VERSION="${VERSION#v}"
+          VERSION="${VERSION#V}"
+
           TAG_NAME="v${VERSION}"
           RELEASE_TITLE="${APP_NAME} v${VERSION}"
-          APK_FINAL_NAME="${APP_NAME} v${VERSION}.apk"
-          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          echo "APP_NAME=$APP_NAME" >> "$GITHUB_ENV"
-          echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_ENV"
-          echo "RELEASE_TITLE=$RELEASE_TITLE" >> "$GITHUB_ENV"
-          echo "APK_FINAL_NAME=$APK_FINAL_NAME" >> "$GITHUB_ENV"
-          echo "Detected: $RELEASE_TITLE ($TAG_NAME) -> $APK_FINAL_NAME"
+          APK_FINAL_NAME="${RELEASE_TITLE}.apk"
 
-      - name: Build Signed Release APK
+          {
+            echo "VERSION=${VERSION}"
+            echo "TAG_NAME=${TAG_NAME}"
+            echo "RELEASE_TITLE=${RELEASE_TITLE}"
+            echo "APK_FINAL_NAME=${APK_FINAL_NAME}"
+          } >> "$GITHUB_ENV"
+
+          echo "========================================"
+          echo "App Name      : $APP_NAME"
+          echo "Version       : $VERSION"
+          echo "Git Tag       : $TAG_NAME"
+          echo "Release Title : $RELEASE_TITLE"
+          echo "APK Filename  : $APK_FINAL_NAME"
+          echo "========================================"
+
+      - name: 6. Prepare Release Signing Keystore
         env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          KS_FILE="${{ runner.temp }}/ryno-release.jks"
+
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 -d > "$KS_FILE"
+            FINAL_KEY_PASS="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+            {
+              echo "KEYSTORE_PATH=$KS_FILE"
+              echo "SIGN_KS_PASS=$KEYSTORE_PASSWORD"
+              echo "SIGN_KEY_ALIAS=$KEY_ALIAS"
+              echo "SIGN_KEY_PASS=$FINAL_KEY_PASS"
+              echo "USING_OFFICIAL_KEYSTORE=true"
+            } >> "$GITHUB_ENV"
+            echo "Official release keystore decoded successfully."
+          else
+            echo "Keystore secrets not configured. Generating fallback signing keystore so APK remains installable..."
+            keytool -genkeypair -v \
+              -keystore "$KS_FILE" \
+              -alias "ryno-release" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "rynomusic123" \
+              -keypass "rynomusic123" \
+              -dname "CN=Ryno Music, OU=Mobile, O=Ryno, L=IN, S=IN, C=IN" > /dev/null 2>&1
+            {
+              echo "KEYSTORE_PATH=$KS_FILE"
+              echo "SIGN_KS_PASS=rynomusic123"
+              echo "SIGN_KEY_ALIAS=ryno-release"
+              echo "SIGN_KEY_PASS=rynomusic123"
+              echo "USING_OFFICIAL_KEYSTORE=false"
+            } >> "$GITHUB_ENV"
+            echo "Fallback keystore generated at $KS_FILE."
+          fi
+
+      - name: 7. Build Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ env.SIGN_KS_PASS }}
+          KEY_ALIAS: ${{ env.SIGN_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ env.SIGN_KEY_PASS }}
+        run: |
           chmod +x ./gradlew
-          ./gradlew assembleArm64FossRelease --no-daemon --max-workers=2 \
-            -Dorg.gradle.jvmargs="-Xmx3500m -XX:MaxMetaspaceSize=768m -Dfile.encoding=UTF-8" \
+
+          TARGET_TASK="${{ github.event.inputs.gradle_task_override }}"
+          if [ -z "$TARGET_TASK" ]; then
+            TARGET_TASK="$DEFAULT_GRADLE_TASK"
+          fi
+
+          # Check if requested Gradle task exists; otherwise fall back to assembleRelease
+          if ./gradlew tasks --all --no-daemon 2>/dev/null | grep -qE "(^|:)${TARGET_TASK}\b"; then
+            echo "Running Gradle task: ${TARGET_TASK}"
+          else
+            echo "Task '${TARGET_TASK}' not found. Falling back to '${FALLBACK_GRADLE_TASK}'..."
+            TARGET_TASK="$FALLBACK_GRADLE_TASK"
+          fi
+
+          ./gradlew "$TARGET_TASK" \
+            --no-daemon \
+            --max-workers=2 \
+            --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4096m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options="-Xmx2048m"
 
-      - name: Locate & Verify APK
+      - name: 8. Locate, Zipalign, Sign & Verify APK
         run: |
-          BUILT_APK=$(find output app/build/outputs/apk -type f -name "*.apk" ! -name "*unsigned*" 2>/dev/null | head -n1)
+          # Search for signed release APK first, then any APK (including unsigned)
+          BUILT_APK=$(find app/build/outputs/apk output -type f -name "*release*.apk" ! -name "*unsigned*" 2>/dev/null | head -n1 || true)
+          if [ -z "$BUILT_APK" ]; then
+            BUILT_APK=$(find app/build/outputs/apk output -type f -name "*.apk" ! -name "*unsigned*" 2>/dev/null | head -n1 || true)
+          fi
+          if [ -z "$BUILT_APK" ]; then
+            BUILT_APK=$(find app/build/outputs/apk output -type f -name "*.apk" 2>/dev/null | head -n1 || true)
+          fi
+
           if [ -z "$BUILT_APK" ] || [ ! -s "$BUILT_APK" ]; then
-            echo "ERROR: Built APK not found or empty!"
+            echo "ERROR: No APK found after Gradle build!"
+            echo "Listing app/build/outputs:"
+            find app/build/outputs -maxdepth 4 2>/dev/null || true
             exit 1
           fi
-          cp "$BUILT_APK" "./${APK_FINAL_NAME}"
-          ls -lh "./${APK_FINAL_NAME}"
-          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -n1)
-          if [ -n "$AAPT2" ]; then
-            "$AAPT2" dump badging "./${APK_FINAL_NAME}" | grep -E "package:|application-label:"
+
+          echo "Found built APK: $BUILT_APK"
+
+          BUILD_TOOLS_DIR=$(find "$ANDROID_HOME/build-tools" -maxdepth 1 -mindepth 1 -type d | sort -V | tail -n1)
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          AAPT2="$BUILD_TOOLS_DIR/aapt2"
+
+          WORK_DIR="${{ runner.temp }}/apk-work"
+          mkdir -p "$WORK_DIR"
+          ALIGNED_APK="$WORK_DIR/aligned.apk"
+          SIGNED_APK="$WORK_DIR/signed.apk"
+
+          # Verify if Gradle already signed the APK; if not, zipalign & sign it here
+          if [ -x "$APKSIGNER" ] && "$APKSIGNER" verify "$BUILT_APK" >/dev/null 2>&1; then
+            echo "APK is already properly signed by Gradle."
+            cp "$BUILT_APK" "$SIGNED_APK"
+          else
+            echo "APK is unsigned. Running zipalign and apksigner..."
+            "$ZIPALIGN" -p -f -v 4 "$BUILT_APK" "$ALIGNED_APK" > /dev/null
+            "$APKSIGNER" sign \
+              --ks "$KEYSTORE_PATH" \
+              --ks-pass "pass:${SIGN_KS_PASS}" \
+              --ks-key-alias "$SIGN_KEY_ALIAS" \
+              --key-pass "pass:${SIGN_KEY_PASS}" \
+              --out "$SIGNED_APK" \
+              "$ALIGNED_APK"
+            "$APKSIGNER" verify --verbose "$SIGNED_APK"
           fi
 
-      - name: Prepare Release Notes
+          # Rename to exact Release Title format (e.g. "Ryno Music v1.0.0.apk")
+          cp "$SIGNED_APK" "./${APK_FINAL_NAME}"
+
+          APK_SIZE=$(du -h "./${APK_FINAL_NAME}" | cut -f1)
+          APK_SHA256=$(sha256sum "./${APK_FINAL_NAME}" | awk '{print $1}')
+
+          {
+            echo "APK_SIZE=$APK_SIZE"
+            echo "APK_SHA256=$APK_SHA256"
+          } >> "$GITHUB_ENV"
+
+          echo "Final APK Ready: ./${APK_FINAL_NAME} ($APK_SIZE)"
+          echo "SHA-256: $APK_SHA256"
+
+          if [ -x "$AAPT2" ]; then
+            "$AAPT2" dump badging "./${APK_FINAL_NAME}" | grep -E "package:|application-label:" || true
+          fi
+
+      - name: 9. Generate Release Notes
         run: |
-          if [ -f release.md ] && [ -s release.md ]; then
+          if [ -f "release.md" ] && [ -s "release.md" ]; then
             cp release.md release_notes.md
           else
-            printf "# %s\n\nAutomated release build for %s.\n" "$RELEASE_TITLE" "$TAG_NAME" > release_notes.md
+            PREV_TAG=$(git describe --tags --abbrev=0 --exclude="$TAG_NAME" 2>/dev/null || true)
+            if [ -n "$PREV_TAG" ]; then
+              CHANGELOG=$(git log "${PREV_TAG}..HEAD" --pretty=format:"- %s (%h)" --no-merges | head -n 30)
+            else
+              CHANGELOG=$(git log -n 10 --pretty=format:"- %s (%h)" --no-merges)
+            fi
+
+            {
+              echo "## ${RELEASE_TITLE}"
+              echo ""
+              echo "### What's Changed"
+              echo "${CHANGELOG:-"- Automated release build."}"
+              echo ""
+              echo "### APK Details"
+              echo "- **File:** \`${APK_FINAL_NAME}\`"
+              echo "- **Size:** ${APK_SIZE}"
+              echo "- **SHA-256:** \`${APK_SHA256}\`"
+            } > release_notes.md
           fi
 
-      - name: Delete Existing Asset on Same Tag (Idempotent)
+          cat release_notes.md
+
+      - name: 10. Create or Update GitHub Release & Upload APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if gh release view "$TAG_NAME" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            gh release delete-asset "$TAG_NAME" "$APK_FINAL_NAME" --repo "${{ github.repository }}" --yes || true
-            gh release delete-asset "$TAG_NAME" "${APK_FINAL_NAME// /.}" --repo "${{ github.repository }}" --yes || true
+          REPO="${{ github.repository }}"
+
+          if gh release view "$TAG_NAME" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG_NAME already exists. Updating title, notes & replacing APK..."
+            gh release edit "$TAG_NAME" \
+              --repo "$REPO" \
+              --title "$RELEASE_TITLE" \
+              --notes-file release_notes.md \
+              --draft=false \
+              --prerelease=false
+
+            # Upload with exact display label matching Release Title and overwrite existing asset
+            gh release upload "$TAG_NAME" "./${APK_FINAL_NAME}#${APK_FINAL_NAME}" \
+              --repo "$REPO" \
+              --clobber
+          else
+            echo "Creating new release: $RELEASE_TITLE ($TAG_NAME)..."
+            gh release create "$TAG_NAME" "./${APK_FINAL_NAME}#${APK_FINAL_NAME}" \
+              --repo "$REPO" \
+              --target "${{ github.sha }}" \
+              --title "$RELEASE_TITLE" \
+              --notes-file release_notes.md
           fi
 
-      - name: Create or Update GitHub Release
-        uses: softprops/action-gh-release@v2
+          echo "Release published successfully!"
+
+      - name: 11. Upload Backup Build Artifact
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: ${{ env.TAG_NAME }}
           name: ${{ env.RELEASE_TITLE }}
-          body_path: release_notes.md
-          files: ${{ env.APK_FINAL_NAME }}
-          draft: false
-          prerelease: false
-          token: ${{ secrets.GITHUB_TOKEN }}
+          path: ./${{ env.APK_FINAL_NAME }}
+          retention-days: 14
