@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.ui.screens
 
+
+import echo.music.iad1tya.ui.screens.*
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,7 +78,7 @@ fun MoodAndGenresScreen(
                   title = it.title,
                   onClick = {
                     navController.navigate(
-                      "youtube_browse/${it.endpoint.browseId}?params=${it.endpoint.params}"
+                      "youtube_browse/${it.endpoint.browseId}?params=${it.endpoint.params}",
                     )
                   },
                   modifier = Modifier.weight(1f).padding(6.dp),

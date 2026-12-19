@@ -1,4 +1,4 @@
-﻿package com.ikykalok.RynoMusic.podcast
+package com.ikykalok.RynoMusic.podcast
 
 import com.music.innertube.NewPipeExtractor
 import com.music.innertube.YouTube
@@ -230,4 +230,3 @@ object PodcastVideoProvider {
       distinctTracks
     }
 }
-

@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.utils
 
+
+import echo.music.iad1tya.utils.*
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -33,7 +35,7 @@ class CrashHandler private constructor(private val applicationContext: Context) 
             ) {
               Timber.e(
                 e,
-                "Suppressed another ForegroundServiceStartNotAllowedException in CrashHandler"
+                "Suppressed another ForegroundServiceStartNotAllowedException in CrashHandler",
               )
             } else {
               uncaughtException(thread, e)
@@ -74,6 +76,10 @@ class CrashHandler private constructor(private val applicationContext: Context) 
     }
   }
 
+  /**
+   * True if [throwable] or one of its causes is a connection-level network error. Walks the whole
+   * cause chain, stopping only when a throwable repeats, so cyclic chains can't loop forever.
+   */
   private fun isNetworkFailure(throwable: Throwable): Boolean {
     val visited = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Throwable, Boolean>())
     var current: Throwable? = throwable
@@ -96,7 +102,7 @@ class CrashHandler private constructor(private val applicationContext: Context) 
       StringWriter().apply { throwable.printStackTrace(PrintWriter(this)) }.toString()
 
     return buildString {
-      appendLine("Ryno Music Crash Report")
+      appendLine("echomusic Crash Report")
       appendLine("=".repeat(50))
       appendLine()
       appendLine("Manufacturer: ${Build.MANUFACTURER}")

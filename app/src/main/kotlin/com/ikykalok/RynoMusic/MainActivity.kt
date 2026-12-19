@@ -43,7 +43,6 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -107,6 +106,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.zIndex
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -129,8 +129,8 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
-import com.music.echo.utils.HapticType
-import com.music.echo.utils.rememberHapticHelper
+import com.ikykalok.RynoMusic.utils.HapticType
+import com.ikykalok.RynoMusic.utils.rememberHapticHelper
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint
@@ -140,12 +140,13 @@ import com.ikykalok.RynoMusic.ai.AiRecommendationHelper
 import com.ikykalok.RynoMusic.constants.*
 import echo.music.iad1tya.constants.*
 import echo.music.iad1tya.constants.AiRecommendationsKey
+import echo.music.iad1tya.constants.AlbumArtThemeRecoloringKey
 import echo.music.iad1tya.constants.AppBarHeight
 import echo.music.iad1tya.constants.AppLanguageKey
+import echo.music.iad1tya.constants.CollapseNavBarOnScrollKey
 import echo.music.iad1tya.constants.DarkModeKey
 import echo.music.iad1tya.constants.DefaultOpenTabKey
 import echo.music.iad1tya.constants.DisableScreenshotKey
-import echo.music.iad1tya.constants.DynamicThemeKey
 import echo.music.iad1tya.constants.EnableHighRefreshRateKey
 import echo.music.iad1tya.constants.FloatingToolbarBottomPadding
 import echo.music.iad1tya.constants.FloatingToolbarHorizontalPadding
@@ -217,8 +218,12 @@ import com.ikykalok.RynoMusic.ui.screens.settings.NavigationTab
 import com.ikykalok.RynoMusic.ui.screens.settings.RingtoneViewModel
 import com.ikykalok.RynoMusic.ui.theme.ColorSaver
 import com.ikykalok.RynoMusic.ui.theme.DefaultThemeColor
+import com.ikykalok.RynoMusic.ui.theme.NothingRed
+import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
 import com.ikykalok.RynoMusic.ui.theme.echomusicTheme
 import com.ikykalok.RynoMusic.ui.theme.extractThemeColor
+import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.nothing
 import com.ikykalok.RynoMusic.ui.utils.appBarScrollBehavior
 import com.ikykalok.RynoMusic.ui.utils.resetHeightOffset
 import com.ikykalok.RynoMusic.utils.SyncUtils
@@ -236,6 +241,7 @@ import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -415,7 +421,7 @@ class MainActivity : ComponentActivity() {
     }
 
     if (java.io.File(filesDir, "clear_export_state").exists()) {
-      lifecycleScope.launch {
+      lifecycleScope.launch(Dispatchers.IO) {
         dataStore.edit { preferences ->
           preferences.remove(echo.music.iad1tya.constants.ExportingSongIdsKey)
           preferences.remove(echo.music.iad1tya.constants.ExportedSongIdsKey)
@@ -425,18 +431,7 @@ class MainActivity : ComponentActivity() {
       }
     }
 
-    lifecycleScope.launch {
-      val aiRecommendationsEnabled =
-        dataStore.data.map { it[AiRecommendationsKey] ?: false }.first()
-      if (aiRecommendationsEnabled) {
-        val lastUpdate = dataStore.data.map { it[LastAiRecommendationUpdateDayKey] ?: 0L }.first()
-        val currentDay = System.currentTimeMillis() / (1000 * 60 * 60 * 24)
-        if (lastUpdate != currentDay) {
-          dataStore.edit { it[LastAiRecommendationUpdateDayKey] = currentDay }
-          AiRecommendationHelper.generateRecommendations(this@MainActivity)
-        }
-      }
-
+    lifecycleScope.launch(Dispatchers.IO) {
       dataStore.data
         .map {
           (try {
@@ -446,19 +441,21 @@ class MainActivity : ComponentActivity() {
           }) ?: false
         }
         .distinctUntilChanged()
-        .collectLatest {
-          if (it) {
-            window.setFlags(
-              WindowManager.LayoutParams.FLAG_SECURE,
-              WindowManager.LayoutParams.FLAG_SECURE,
-            )
-          } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        .collectLatest { secure ->
+          withContext(Dispatchers.Main) {
+            if (secure) {
+              window.setFlags(
+                WindowManager.LayoutParams.FLAG_SECURE,
+                WindowManager.LayoutParams.FLAG_SECURE,
+              )
+            } else {
+              window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
           }
         }
     }
 
-    lifecycleScope.launch {
+    lifecycleScope.launch(Dispatchers.IO) {
       val aiRecommendationsEnabled =
         dataStore.data.map { it[AiRecommendationsKey] ?: false }.first()
       if (aiRecommendationsEnabled) {
@@ -492,7 +489,7 @@ class MainActivity : ComponentActivity() {
                   .setConstraints(
                     androidx.work.Constraints.Builder()
                       .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
-                      .build()
+                      .build(),
                   )
                   .build()
               workManager.enqueueUniquePeriodicWork(
@@ -528,16 +525,20 @@ class MainActivity : ComponentActivity() {
     downloadUtil: DownloadUtil,
     syncUtils: SyncUtils,
   ) {
-    val enableDynamicTheme by rememberPreference(DynamicThemeKey, defaultValue = true)
+    val enableAlbumArtThemeRecoloring by
+      rememberPreference(AlbumArtThemeRecoloringKey, defaultValue = false)
+    val isEffectivelyPlaying by
+      playerConnection?.isEffectivelyPlaying?.collectAsState(initial = false)
+        ?: remember { mutableStateOf(false) }
     val enableHighRefreshRate by rememberPreference(EnableHighRefreshRateKey, defaultValue = true)
     val context = LocalContext.current
     var showUpdateDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
     var availableUpdateVersion by remember { androidx.compose.runtime.mutableStateOf("") }
     var availableUpdateChangelog by remember {
       androidx.compose.runtime.mutableStateOf<
-        List<com.ikykalok.RynoMusic.echomusic.updater.ChangelogSection>
+        List<com.ikykalok.RynoMusic.echomusic.updater.ChangelogSection>,
       >(
-        emptyList()
+        emptyList(),
       )
     }
     var availableUpdateDescription by remember {
@@ -545,7 +546,7 @@ class MainActivity : ComponentActivity() {
     }
     var whatsNewInfo by remember {
       androidx.compose.runtime.mutableStateOf<com.ikykalok.RynoMusic.echomusic.updater.WhatsNewInfo?>(
-        null
+        null,
       )
     }
 
@@ -647,13 +648,13 @@ class MainActivity : ComponentActivity() {
             val notification =
               androidx.core.app.NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.echomusicnotification) // Use correct transparent echo icon
-                .setContentTitle("Happy Birthday Aditya!")
+                .setContentTitle("Happy Birthday Alok!")
                 .setContentText("Today is the developer's birthday!")
                 .setLargeIcon(bitmap)
                 .setStyle(
                   androidx.core.app.NotificationCompat.BigPictureStyle()
                     .bigPicture(bitmap)
-                    .bigLargeIcon(null as android.graphics.Bitmap?)
+                    .bigLargeIcon(null as android.graphics.Bitmap?),
                 )
                 .setPriority(androidx.core.app.NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
@@ -707,7 +708,11 @@ class MainActivity : ComponentActivity() {
     LaunchedEffect(useDarkTheme) { setSystemBarAppearance(useDarkTheme) }
 
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
-    val pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme }
+    val isNothingTheme by rememberPreference(IsNothingThemeKey, defaultValue = false)
+    val pureBlack =
+      remember(pureBlackEnabled, useDarkTheme, isNothingTheme) {
+        (pureBlackEnabled || isNothingTheme) && useDarkTheme
+      }
     val isMonochrome by rememberPreference(IsMonochromeThemeKey, defaultValue = false)
 
     val (selectedThemeColorInt) =
@@ -717,43 +722,52 @@ class MainActivity : ComponentActivity() {
     var themeColor by
       rememberSaveable(stateSaver = ColorSaver) { mutableStateOf(selectedThemeColor) }
 
-    LaunchedEffect(selectedThemeColor) {
-      if (!enableDynamicTheme) {
-        themeColor = selectedThemeColor
-      }
-    }
-
-    LaunchedEffect(playerConnection, enableDynamicTheme, selectedThemeColor) {
-      val playerConnection = playerConnection
-      if (!enableDynamicTheme || playerConnection == null) {
+    LaunchedEffect(
+      playerConnection,
+      enableAlbumArtThemeRecoloring,
+      isEffectivelyPlaying,
+      selectedThemeColor,
+      isNothingTheme,
+    ) {
+      val connection = playerConnection
+      if (
+        isNothingTheme ||
+          !enableAlbumArtThemeRecoloring ||
+          !isEffectivelyPlaying ||
+          connection == null
+      ) {
         themeColor = selectedThemeColor
         return@LaunchedEffect
       }
 
-      playerConnection.service.currentMediaMetadata.collectLatest { song ->
-        if (song?.thumbnailUrl != null) {
-          withContext(Dispatchers.IO) {
+      connection.service.currentMediaMetadata.collectLatest { song ->
+        val artworkThemeColor =
+          if (song?.thumbnailUrl != null) {
             try {
-              val result =
-                imageLoader.execute(
-                  ImageRequest.Builder(this@MainActivity)
-                    .data(song.thumbnailUrl)
-                    .allowHardware(false)
-                    .memoryCachePolicy(CachePolicy.ENABLED)
-                    .diskCachePolicy(CachePolicy.ENABLED)
-                    .networkCachePolicy(CachePolicy.ENABLED)
-                    .crossfade(false)
-                    .build()
-                )
-              themeColor = result.image?.toBitmap()?.extractThemeColor() ?: selectedThemeColor
+              withContext(Dispatchers.IO) {
+                val result =
+                  imageLoader.execute(
+                    ImageRequest.Builder(this@MainActivity)
+                      .data(song.thumbnailUrl)
+                      .allowHardware(false)
+                      .memoryCachePolicy(CachePolicy.ENABLED)
+                      .diskCachePolicy(CachePolicy.ENABLED)
+                      .networkCachePolicy(CachePolicy.ENABLED)
+                      .crossfade(false)
+                      .build(),
+                  )
+                result.image?.toBitmap()?.extractThemeColor()
+              }
+            } catch (e: CancellationException) {
+              throw e
             } catch (e: Exception) {
-
-              themeColor = selectedThemeColor
+              null
             }
+          } else {
+            null
           }
-        } else {
-          themeColor = selectedThemeColor
-        }
+
+        themeColor = artworkThemeColor ?: selectedThemeColor
       }
     }
 
@@ -761,6 +775,7 @@ class MainActivity : ComponentActivity() {
       darkTheme = useDarkTheme,
       pureBlack = pureBlack,
       isMonochrome = isMonochrome,
+      isNothingTheme = isNothingTheme,
       themeColor = themeColor,
     ) {
       val hapticHelper = rememberHapticHelper()
@@ -787,10 +802,17 @@ class MainActivity : ComponentActivity() {
           )
         }
       }
+      val nothingTokens = MaterialTheme.nothing
       BoxWithConstraints(
         modifier =
           Modifier.fillMaxSize()
-            .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface)
+            .background(
+              when {
+                isNothingTheme -> nothingTokens.canvas
+                pureBlack -> Color.Black
+                else -> MaterialTheme.colorScheme.surface
+              },
+            )
             .pointerInput(hapticHelper) {
               if (hapticHelper.masterEnabled && hapticHelper.clickEnabled) {
                 awaitPointerEventScope {
@@ -803,7 +825,7 @@ class MainActivity : ComponentActivity() {
                   }
                 }
               }
-            }
+            },
       ) {
         val focusManager = LocalFocusManager.current
         val density = LocalDensity.current
@@ -865,6 +887,7 @@ class MainActivity : ComponentActivity() {
         val topLevelScreens = remember {
           listOf(
             Screens.Home.route,
+            Screens.Podcast.route,
             Screens.Library.route,
             Screens.ListenTogether.route,
             "settings",
@@ -930,7 +953,16 @@ class MainActivity : ComponentActivity() {
           )
 
         val (useFloatingNavBar) = rememberPreference(UseFloatingNavBarKey, defaultValue = false)
-        val floatingNavBarScrollConnection = rememberFloatingTabBarScrollConnection()
+        val (collapseNavBarOnScroll) =
+          rememberPreference(CollapseNavBarOnScrollKey, defaultValue = true)
+        val floatingNavBarScrollConnection =
+          rememberFloatingTabBarScrollConnection(scrollThreshold = 40.dp)
+        val isDefaultNavCollapsed =
+          collapseNavBarOnScroll &&
+            !useFloatingNavBar &&
+            !showRail &&
+            shouldShowNavigationBar &&
+            floatingNavBarScrollConnection.isInline
 
         val playerBottomSheetState =
           rememberBottomSheetState(
@@ -938,6 +970,8 @@ class MainActivity : ComponentActivity() {
             collapsedBound =
               if (useFloatingNavBar && !showRail && shouldShowNavigationBar) {
                 0.dp
+              } else if (isDefaultNavCollapsed) {
+                bottomInset + FloatingToolbarBottomPadding + MiniPlayerHeight
               } else {
                 bottomInset +
                   (if (!showRail && shouldShowNavigationBar) navPadding else 0.dp) +
@@ -945,6 +979,15 @@ class MainActivity : ComponentActivity() {
                   MiniPlayerHeight
               },
             expandedBound = maxHeight,
+            collapsedBoundAnimationSpec =
+              if (!useFloatingNavBar && !showRail && shouldShowNavigationBar) {
+                androidx.compose.animation.core.spring(
+                  stiffness = 500f,
+                  dampingRatio = 0.9f,
+                )
+              } else {
+                NavigationBarAnimationSpec
+              },
           )
 
         var expandQueueRequested by remember { mutableStateOf(false) }
@@ -1045,7 +1088,7 @@ class MainActivity : ComponentActivity() {
           canScroll = {
             !inSearchScreen &&
               (playerBottomSheetState.isCollapsed || playerBottomSheetState.isDismissed)
-          }
+          },
         )
 
         val topAppBarScrollBehavior =
@@ -1053,7 +1096,7 @@ class MainActivity : ComponentActivity() {
             canScroll = {
               !inSearchScreen &&
                 (playerBottomSheetState.isCollapsed || playerBottomSheetState.isDismissed)
-            }
+            },
           )
 
         LaunchedEffect(navBackStackEntry) {
@@ -1091,7 +1134,10 @@ class MainActivity : ComponentActivity() {
               playerBottomSheetState.dismiss()
             }
           } else {
-            if (playerBottomSheetState.isDismissed) {
+            // Restored with its player open, the activity starts to dismiss it while it has no song
+            // yet. With the service already playing (started by the car) the song comes before that
+            // animation is over, and the player stayed hidden for the whole session.
+            if (playerBottomSheetState.isDismissedOrDismissing) {
               playerBottomSheetState.collapseSoft()
             }
           }
@@ -1177,6 +1223,7 @@ class MainActivity : ComponentActivity() {
             Screens.Search.route -> stringResource(R.string.search)
             Screens.Library.route -> stringResource(R.string.filter_library)
             Screens.ListenTogether.route -> stringResource(R.string.together)
+            Screens.Podcast.route -> stringResource(R.string.podcast)
             else -> ""
           }
 
@@ -1185,7 +1232,12 @@ class MainActivity : ComponentActivity() {
         val showHistoryButton =
           remember(pauseListenHistory, eventCount) { !(pauseListenHistory && eventCount == 0) }
 
-        val baseBg = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+        val baseBg =
+          when {
+            isNothingTheme -> nothingTokens.canvas
+            pureBlack -> Color.Black
+            else -> MaterialTheme.colorScheme.surfaceContainer
+          }
 
         val (liquidGlassGlobalEnabled) =
           rememberPreference(LiquidGlassGlobalEnabledKey, defaultValue = false)
@@ -1215,6 +1267,7 @@ class MainActivity : ComponentActivity() {
 
         val glassEffectConfig =
           remember(
+            isNothingTheme,
             liquidGlassGlobalEnabled,
             useFloatingNavBar,
             liquidGlassVibrancy,
@@ -1230,25 +1283,34 @@ class MainActivity : ComponentActivity() {
             liquidGlassMiniPlayerEnabled,
             liquidGlassNavBarEnabled,
           ) {
-            GlassEffectConfig(
-              globalEnabled = liquidGlassGlobalEnabled,
-              vibrancy = liquidGlassVibrancy,
-              blurRadius = liquidGlassBlurRadius,
-              lensHeight = liquidGlassLensHeight,
-              lensAmount = liquidGlassLensAmount,
-              chromaticAberration = liquidGlassChromaticAberration,
-              depthEffect = liquidGlassDepthEffect,
-              surfaceTintColor =
-                if (liquidGlassSurfaceTintColorInt == 0) Color.Unspecified
-                else Color(liquidGlassSurfaceTintColorInt),
-              surfaceOpacity = liquidGlassSurfaceOpacity,
-              textColor =
-                if (liquidGlassTextColorInt == 0) Color.Unspecified
-                else Color(liquidGlassTextColorInt),
-              playerEnabled = liquidGlassPlayerEnabled,
-              miniPlayerEnabled = liquidGlassMiniPlayerEnabled,
-              navBarEnabled = liquidGlassNavBarEnabled,
-            )
+            if (isNothingTheme) {
+              GlassEffectConfig(
+                globalEnabled = false,
+                playerEnabled = false,
+                miniPlayerEnabled = false,
+                navBarEnabled = false,
+              )
+            } else {
+              GlassEffectConfig(
+                globalEnabled = liquidGlassGlobalEnabled,
+                vibrancy = liquidGlassVibrancy,
+                blurRadius = liquidGlassBlurRadius,
+                lensHeight = liquidGlassLensHeight,
+                lensAmount = liquidGlassLensAmount,
+                chromaticAberration = liquidGlassChromaticAberration,
+                depthEffect = liquidGlassDepthEffect,
+                surfaceTintColor =
+                  if (liquidGlassSurfaceTintColorInt == 0) Color.Unspecified
+                  else Color(liquidGlassSurfaceTintColorInt),
+                surfaceOpacity = liquidGlassSurfaceOpacity,
+                textColor =
+                  if (liquidGlassTextColorInt == 0) Color.Unspecified
+                  else Color(liquidGlassTextColorInt),
+                playerEnabled = liquidGlassPlayerEnabled,
+                miniPlayerEnabled = liquidGlassMiniPlayerEnabled,
+                navBarEnabled = liquidGlassNavBarEnabled,
+              )
+            }
           }
 
         val appBackdrop = rememberLayerBackdrop {
@@ -1263,7 +1325,7 @@ class MainActivity : ComponentActivity() {
           remember(hapticHelper) {
             object : androidx.compose.ui.hapticfeedback.HapticFeedback {
               override fun performHapticFeedback(
-                hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType
+                hapticFeedbackType: androidx.compose.ui.hapticfeedback.HapticFeedbackType,
               ) {
                 when (hapticFeedbackType) {
                   androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress ->
@@ -1279,6 +1341,17 @@ class MainActivity : ComponentActivity() {
 
         val expandPlayer =
           remember(playerBottomSheetState) { { playerBottomSheetState.expandSoft() } }
+        val (lanSyncEnabled) =
+          rememberPreference(echo.music.iad1tya.constants.LanSyncEnabledKey, defaultValue = true)
+        val lanSyncManager =
+          remember(context) { com.ikykalok.RynoMusic.lansync.LanSyncManager.getInstance(context) }
+        LaunchedEffect(playerConnection) {
+          lanSyncManager.attachPlayerConnection(playerConnection)
+        }
+        LaunchedEffect(lanSyncEnabled) {
+          if (lanSyncEnabled) lanSyncManager.start() else lanSyncManager.stop()
+        }
+
         CompositionLocalProvider(
           LocalHapticFeedback provides customHapticFeedback,
           LocalGlassEffectConfig provides glassEffectConfig,
@@ -1286,7 +1359,11 @@ class MainActivity : ComponentActivity() {
           LocalRingtoneViewModel provides ringtoneViewModel,
           LocalDatabase provides database,
           LocalContentColor provides
-            if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),
+            when {
+              isNothingTheme -> nothingTokens.textPrimary
+              pureBlack -> Color.White
+              else -> contentColorFor(MaterialTheme.colorScheme.surface)
+            },
           LocalPlayerConnection provides playerConnection,
           LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,
           LocalDownloadUtil provides downloadUtil,
@@ -1306,14 +1383,31 @@ class MainActivity : ComponentActivity() {
                 Row {
                   TopAppBar(
                     title = {
-                      Text(
-                        text = currentTitle,
-                        style =
-                          MaterialTheme.typography.titleLarge.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 24.sp,
-                          ),
-                      )
+                      if (isNothingTheme) {
+                        Row(
+                          verticalAlignment = Alignment.CenterVertically,
+                          horizontalArrangement =
+                            androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                        ) {
+                          Box(
+                            modifier = Modifier.size(7.dp).clip(CircleShape).background(NothingRed),
+                          )
+                          Text(
+                            text = currentTitle.uppercase(),
+                            style = NothingTextStyles.screenTitle,
+                            color = nothingTokens.textPrimary,
+                          )
+                        }
+                      } else {
+                        Text(
+                          text = currentTitle,
+                          style =
+                            MaterialTheme.typography.titleLarge.copy(
+                              fontWeight = FontWeight.Bold,
+                              fontSize = 24.sp,
+                            ),
+                        )
+                      }
                     },
                     actions = {
                       if (showHistoryButton) {
@@ -1338,7 +1432,7 @@ class MainActivity : ComponentActivity() {
                       }
                       if (listenTogetherInTopBar) {
                         IconButton(
-                          onClick = { navController.navigate("listen_together_from_topbar") }
+                          onClick = { navController.navigate("listen_together_from_topbar") },
                         ) {
                           Icon(
                             painter = painterResource(R.drawable.group_outlined),
@@ -1371,8 +1465,12 @@ class MainActivity : ComponentActivity() {
                     scrollBehavior = topAppBarScrollBehavior,
                     colors =
                       TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        containerColor =
+                          if (isNothingTheme) nothingTokens.canvas
+                          else MaterialTheme.colorScheme.surface,
+                        scrolledContainerColor =
+                          if (isNothingTheme) nothingTokens.canvas
+                          else MaterialTheme.colorScheme.surfaceContainer,
                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1385,7 +1483,7 @@ class MainActivity : ComponentActivity() {
                             .add(cutoutInsets.only(WindowInsetsSides.Start))
                         } else {
                           cutoutInsets.only(WindowInsetsSides.Start + WindowInsetsSides.End)
-                        }
+                        },
                       ),
                   )
                 }
@@ -1444,6 +1542,7 @@ class MainActivity : ComponentActivity() {
                     onPlayerMenuShown = { showPlayerMenuRequested = false },
                     showLyricsRequested = showLyricsRequested,
                     onLyricsShown = { showLyricsRequested = false },
+                    isInlineWithNav = isDefaultNavCollapsed,
                   )
 
                   val navSlideDistance =
@@ -1498,8 +1597,32 @@ class MainActivity : ComponentActivity() {
                     Box(
                       modifier =
                         Modifier.align(Alignment.BottomCenter)
+                          .zIndex(
+                            if (
+                              isDefaultNavCollapsed &&
+                                !playerBottomSheetState.isExpanded &&
+                                playerBottomSheetState.progress < 0.05f
+                            ) {
+                              2f
+                            } else {
+                              0f
+                            },
+                          )
                           .height(navSlideDistance)
-                          .offset(y = navOffsetY)
+                          .graphicsLayer {
+                            val slidePx = navSlideDistance.toPx()
+                            val navBarHeightPx = navigationBarHeight.toPx()
+                            translationY =
+                              if (navBarHeightPx == 0f) {
+                                slidePx
+                              } else {
+                                val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
+                                val slideOffset = slidePx * progress
+                                val hideOffset =
+                                  slidePx * (1f - navBarHeightPx / NavigationBarHeight.toPx())
+                                slideOffset + hideOffset
+                              }
+                          },
                     ) {
                       FloatingNavigationToolbar(
                         items = navigationItems,
@@ -1527,8 +1650,12 @@ class MainActivity : ComponentActivity() {
                         onPodcastsClick = {
                           navController.navigate("podcasts") { launchSingleTop = true }
                         },
-                        onMoreOptionsRecognitionClick = onMusicRecognitionClick,
                         onSearchLongClick = onRailSearchLongClick,
+                        isCollapsed =
+                          isDefaultNavCollapsed &&
+                            !playerBottomSheetState.isExpanded &&
+                            playerBottomSheetState.progress < 0.05f,
+                        onExpandClick = { floatingNavBarScrollConnection.expand() },
                         isSelected = { screen ->
                           currentRoute == screen.route ||
                             currentRoute?.startsWith("${screen.route}/") == true
@@ -1562,7 +1689,7 @@ class MainActivity : ComponentActivity() {
                                 0f
                               else 1f
                           }
-                          .background(baseBg)
+                          .background(baseBg),
                     )
                   }
                 }
@@ -1587,6 +1714,7 @@ class MainActivity : ComponentActivity() {
                     onPlayerMenuShown = { showPlayerMenuRequested = false },
                     showLyricsRequested = showLyricsRequested,
                     onLyricsShown = { showLyricsRequested = false },
+                    isInlineWithNav = isDefaultNavCollapsed,
                   )
                 }
 
@@ -1607,7 +1735,7 @@ class MainActivity : ComponentActivity() {
                             0f
                           else 1f
                       }
-                      .background(baseBg)
+                      .background(baseBg),
                 )
               }
             },
@@ -1615,11 +1743,11 @@ class MainActivity : ComponentActivity() {
               Modifier.fillMaxSize()
                 .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
                 .then(
-                  if (useFloatingNavBar) {
+                  if (!showRail && shouldShowNavigationBar) {
                     Modifier.nestedScroll(floatingNavBarScrollConnection)
                   } else {
                     Modifier
-                  }
+                  },
                 ),
           ) {
             Row(Modifier.fillMaxSize()) {
@@ -1757,7 +1885,23 @@ class MainActivity : ComponentActivity() {
                       } + fadeOut(tween(400, easing = EmphasizedEasing))
                   },
                   modifier =
-                    Modifier.layerBackdrop(appBackdrop)
+                    Modifier.then(
+                        if (
+                          glassEffectConfig.isEnabledFor(
+                            com.ikykalok.RynoMusic.ui.component.GlassComponent.NAV_BAR,
+                          ) ||
+                            glassEffectConfig.isEnabledFor(
+                              com.ikykalok.RynoMusic.ui.component.GlassComponent.MINI_PLAYER,
+                            ) ||
+                            glassEffectConfig.isEnabledFor(
+                              com.ikykalok.RynoMusic.ui.component.GlassComponent.PLAYER,
+                            )
+                        ) {
+                          Modifier.layerBackdrop(appBackdrop)
+                        } else {
+                          Modifier
+                        },
+                      )
                       .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),
                 ) {
                   navigationBuilder(
@@ -1783,6 +1927,62 @@ class MainActivity : ComponentActivity() {
 
           if (showAudioDeviceBottomSheet) {
             AudioDeviceBottomSheet(onDismiss = { showAudioDeviceBottomSheet = false })
+          }
+
+          val incomingPair by lanSyncManager.incomingPairRequest.collectAsState()
+          incomingPair?.let { pairReq ->
+            var codeInput by remember(pairReq.peer.id, pairReq.expiresAtMs) { mutableStateOf("") }
+            androidx.compose.material3.AlertDialog(
+              onDismissRequest = { lanSyncManager.dismissIncomingPairRequest() },
+              title = { Text("Pair with ${pairReq.peer.name}") },
+              text = {
+                Column(
+                  verticalArrangement =
+                    androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                ) {
+                  Text(
+                    "Enter the 6-digit Echo Connect code shown on ${pairReq.peer.name} to bind devices and sync.",
+                  )
+                  androidx.compose.material3.OutlinedTextField(
+                    value = codeInput,
+                    onValueChange = { next ->
+                      if (next.length <= 6 && next.all { it.isDigit() }) {
+                        codeInput = next
+                      }
+                    },
+                    label = { Text("6-digit code") },
+                    singleLine = true,
+                    keyboardOptions =
+                      androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                      ),
+                    modifier = Modifier.fillMaxWidth(),
+                  )
+                  if (!pairReq.error.isNullOrBlank()) {
+                    Text(
+                      text = pairReq.error!!,
+                      color = MaterialTheme.colorScheme.error,
+                      style = MaterialTheme.typography.bodySmall,
+                    )
+                  }
+                }
+              },
+              confirmButton = {
+                androidx.compose.material3.Button(
+                  onClick = { lanSyncManager.submitIncomingPairCode(codeInput) },
+                  enabled = !pairReq.busy && codeInput.length == 6,
+                ) {
+                  Text(if (pairReq.busy) "Pairing..." else "Pair")
+                }
+              },
+              dismissButton = {
+                androidx.compose.material3.TextButton(
+                  onClick = { lanSyncManager.dismissIncomingPairRequest() },
+                ) {
+                  Text("Cancel")
+                }
+              },
+            )
           }
 
           sharedSong?.let { song ->
@@ -1854,7 +2054,7 @@ class MainActivity : ComponentActivity() {
                       BuildConfig.VERSION_CODE
                   }
                 }
-              }
+              },
             )
           }
 
@@ -2014,7 +2214,7 @@ class MainActivity : ComponentActivity() {
                     YouTubeQueue(
                       WatchEndpoint(videoId = queue.firstOrNull()?.id, playlistId = playlistId),
                       queue.firstOrNull()?.toMediaMetadata(),
-                    )
+                    ),
                   )
                 }
               }
@@ -2035,7 +2235,7 @@ class MainActivity : ComponentActivity() {
                     YouTubeQueue(
                       WatchEndpoint(videoId = firstItem?.id, playlistId = playlistId),
                       firstItem?.toMediaMetadata(),
-                    )
+                    ),
                   )
                 }
               }
@@ -2109,7 +2309,7 @@ class MainActivity : ComponentActivity() {
                 items = queue.mediaItems,
                 startIndex = queue.startIndex,
                 position = queue.startPositionMs.coerceAtLeast(0L),
-              )
+              ),
             )
           // Nothing to play: at least show what was asked for.
           !query.isNullOrBlank() ->

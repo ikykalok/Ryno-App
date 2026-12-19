@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.ui.screens
 
+
+import echo.music.iad1tya.ui.screens.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.asPaddingValues
@@ -64,7 +66,7 @@ fun AccountScreen(
   LazyVerticalGrid(
     columns =
       GridCells.Adaptive(
-        minSize = GridThumbnailHeight + if (gridItemSize == GridItemSize.BIG) 24.dp else (-24).dp
+        minSize = GridThumbnailHeight + if (gridItemSize == GridItemSize.BIG) 24.dp else (-24).dp,
       ),
     contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
   ) {
@@ -125,11 +127,11 @@ fun AccountScreen(
                     YouTubeAlbumMenu(
                       albumItem = item,
                       navController = navController,
-                      onDismiss = menuState::dismiss
+                      onDismiss = menuState::dismiss,
                     )
                   }
-                }
-              )
+                },
+              ),
           )
         }
 
@@ -150,8 +152,8 @@ fun AccountScreen(
                   menuState.show {
                     YouTubeArtistMenu(artist = item, onDismiss = menuState::dismiss)
                   }
-                }
-              )
+                },
+              ),
           )
         }
 

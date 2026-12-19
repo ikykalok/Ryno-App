@@ -34,8 +34,8 @@ android {
     applicationId = "com.ikykalok.RynoMusic"
     minSdk = 26
     targetSdk = 36
-    versionCode = 174
-    versionName = "1.4.12"
+    versionCode = 175
+    versionName = "1.4.13"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -262,7 +262,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
-  implementation("nl.dionsegijn:konfetti-compose:2.0.4")
+  implementation("nl.dionsegijn:konfetti-compose:2.2.0")
 
   implementation(project(":core"))
   implementation(project(":playback"))
@@ -271,7 +271,7 @@ dependencies {
   implementation(project(":usbaudio"))
 
   // Firebase - GMS flavor only (excluded from F-Droid / FOSS builds)
-  "gmsImplementation"(platform("com.google.firebase:firebase-bom:34.19.0"))
+  "gmsImplementation"(platform("com.google.firebase:firebase-bom:35.2.0"))
   "gmsImplementation"("com.google.firebase:firebase-analytics")
   "gmsImplementation"("com.google.firebase:firebase-crashlytics")
 
@@ -307,7 +307,7 @@ dependencies {
   implementation(libs.materialKolor)
 
   implementation(libs.appcompat)
-  implementation("androidx.webkit:webkit:1.12.1")
+  implementation(libs.webkit)
 
   implementation(libs.coil)
   implementation(libs.coil.network.okhttp)
@@ -338,8 +338,8 @@ dependencies {
 
   implementation(libs.hilt)
   ksp(libs.hilt.compiler)
-  ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
-  annotationProcessor("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
+  ksp("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
+  annotationProcessor("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
 
   implementation(project(":innertube"))
   implementation("com.github.MetrolistGroup.innertubex:innertubex-android:v0.7.0")

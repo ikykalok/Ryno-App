@@ -12,7 +12,7 @@ class TurntableWidgetReceiver : AppWidgetProvider() {
   override fun onUpdate(
     context: Context,
     appWidgetManager: AppWidgetManager,
-    appWidgetIds: IntArray
+    appWidgetIds: IntArray,
   ) {
     // Only trigger update through MusicService if it's already running
     // This prevents BackgroundServiceStartNotAllowedException on Android 14+
@@ -58,9 +58,9 @@ class TurntableWidgetReceiver : AppWidgetProvider() {
   }
 
   companion object {
-    const val ACTION_TURNTABLE_PLAY_PAUSE = "com.music.echo.widget.TURNTABLE_PLAY_PAUSE"
-    const val ACTION_TURNTABLE_NEXT = "com.music.echo.widget.TURNTABLE_NEXT"
-    const val ACTION_TURNTABLE_PREVIOUS = "com.music.echo.widget.TURNTABLE_PREVIOUS"
-    const val ACTION_UPDATE_TURNTABLE_WIDGET = "com.music.echo.widget.UPDATE_TURNTABLE_WIDGET"
+    const val ACTION_TURNTABLE_PLAY_PAUSE = "com.ikykalok.RynoMusic.widget.TURNTABLE_PLAY_PAUSE"
+    const val ACTION_TURNTABLE_NEXT = "com.ikykalok.RynoMusic.widget.TURNTABLE_NEXT"
+    const val ACTION_TURNTABLE_PREVIOUS = "com.ikykalok.RynoMusic.widget.TURNTABLE_PREVIOUS"
+    const val ACTION_UPDATE_TURNTABLE_WIDGET = "com.ikykalok.RynoMusic.widget.UPDATE_TURNTABLE_WIDGET"
   }
 }

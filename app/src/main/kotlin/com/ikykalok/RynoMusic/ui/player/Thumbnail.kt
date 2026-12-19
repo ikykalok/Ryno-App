@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -70,6 +72,8 @@ import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
+import com.music.innertube.models.PODCAST_BROWSE_PREFIX
+import com.music.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_PODCAST_EPISODE
 import com.ikykalok.RynoMusic.LocalListenTogetherManager
 import com.ikykalok.RynoMusic.LocalPlayerConnection
 import com.ikykalok.RynoMusic.R
@@ -90,14 +94,16 @@ import echo.music.iad1tya.constants.ThumbnailCornerRadiusKey
 import echo.music.iad1tya.extensions.metadata
 import com.ikykalok.RynoMusic.listentogether.RoomRole
 import com.ikykalok.RynoMusic.spotify.Spotify
+import com.ikykalok.RynoMusic.ui.component.NothingArtworkFrame
+import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
+import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.resize
 import echo.music.iad1tya.ui.utils.ytimgFallbackUrl
 import com.ikykalok.RynoMusic.utils.PodcastProgress
 import com.ikykalok.RynoMusic.utils.isLocalMediaId
 import com.ikykalok.RynoMusic.utils.rememberEnumPreference
 import com.ikykalok.RynoMusic.utils.rememberPreference
-import com.music.innertube.models.PODCAST_BROWSE_PREFIX
-import com.music.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_PODCAST_EPISODE
 import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -277,19 +283,26 @@ fun Thumbnail(
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
   val isLocalMedia = mediaMetadata?.id?.isLocalMediaId() == true
-  val playerBackground = playerBackgroundPref
+  val isNothing = MaterialTheme.isNothingTheme
+  val playerBackground = if (isNothing) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
   val thumbnailCornerRadius by rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 3f)
 
-  val textBackgroundColor = getTextColor(playerBackground)
+  val textBackgroundColor =
+    if (isNothing) MaterialTheme.nothing.textPrimary else getTextColor(playerBackground)
 
   val thumbnailLazyGridState = rememberLazyGridState()
 
+  // The queue is a key too: songs added after the current one (autoplay, "Play next"), moved or
+  // removed must update the swipeable neighbours, or there is no next song to swipe to until the
+  // current song changes.
+  val queueWindows by playerConnection.queueWindows.collectAsState()
   val mediaItemsData by
     remember(
       playerConnection.player.currentMediaItemIndex,
       playerConnection.player.shuffleModeEnabled,
       swipeThumbnail,
       mediaMetadata,
+      queueWindows,
     ) {
       derivedStateOf { getMediaItems(playerConnection.player, swipeThumbnail) }
     }
@@ -508,7 +521,7 @@ private fun ThumbnailHeader(
   if (listenTogetherRoleState?.value != RoomRole.NONE) {
     Box(
       modifier =
-        modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 4.dp)
+        modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 4.dp),
     ) {
       Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -578,7 +591,7 @@ private fun ThumbnailItem(
             Modifier.size(dimensions.thumbnailSize + (PlayerHorizontalPadding * 2))
           } else {
             Modifier.width(dimensions.itemWidth).fillMaxSize()
-          }
+          },
         )
         .padding(horizontal = PlayerHorizontalPadding)
         .graphicsLayer {
@@ -621,7 +634,7 @@ private fun ThumbnailItem(
                 onSeek(context.getString(R.string.seek_backward_dynamic, skipAmount / 1000), true)
               } else if (isRightSide) {
                 playerConnection.player.seekTo(
-                  (currentPosition + skipAmount).coerceAtMost(duration)
+                  (currentPosition + skipAmount).coerceAtMost(duration),
                 )
                 onSeek(context.getString(R.string.seek_forward_dynamic, skipAmount / 1000), true)
               } else {
@@ -631,24 +644,13 @@ private fun ThumbnailItem(
                   playerConnection.player.play()
                 }
               }
-            }
+            },
           )
         },
     contentAlignment = Alignment.Center,
   ) {
-    Box(
-      modifier =
-        Modifier.size(dimensions.thumbnailSize)
-          .graphicsLayer { rotationZ = rotation }
-          .clip(
-            if (rotatingThumbnail) {
-              MaterialShapes.Clover8Leaf.toShape()
-            } else {
-              RoundedCornerShape(dimensions.cornerRadius)
-            }
-          )
-          .graphicsLayer { rotationZ = -rotation }
-    ) {
+    val isNothing = MaterialTheme.isNothingTheme
+    val artworkContent: @Composable () -> Unit = {
       if (hidePlayerThumbnail) {
         HiddenThumbnailPlaceholder(textBackgroundColor = textBackgroundColor)
       } else {
@@ -672,7 +674,8 @@ private fun ThumbnailItem(
         } == true
 
       if (
-        !isEpisode &&
+        !isNothing &&
+          !isEpisode &&
           canvasThumbnailAnimation &&
           item.mediaId == currentMediaId &&
           !rotatingThumbnail &&
@@ -862,19 +865,52 @@ private fun ThumbnailItem(
         }
       }
     }
+
+    if (isNothing) {
+      NothingArtworkFrame(
+        cornerRadius = 20.dp,
+        showCropMarks = true,
+        modifier = Modifier.size(dimensions.thumbnailSize),
+      ) {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+          artworkContent()
+        }
+      }
+    } else {
+      Box(
+        modifier =
+          Modifier.size(dimensions.thumbnailSize)
+            .graphicsLayer { rotationZ = rotation }
+            .clip(
+              if (rotatingThumbnail) {
+                MaterialShapes.Clover8Leaf.toShape()
+              } else {
+                RoundedCornerShape(dimensions.cornerRadius)
+              },
+            )
+            .graphicsLayer { rotationZ = -rotation },
+      ) {
+        artworkContent()
+      }
+    }
   }
 }
 
 @Composable
 private fun HiddenThumbnailPlaceholder(textBackgroundColor: Color, modifier: Modifier = Modifier) {
+  val isNothing = MaterialTheme.isNothingTheme
+  val tokens = MaterialTheme.nothing
   Box(
-    modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant),
+    modifier =
+      modifier
+        .fillMaxSize()
+        .background(if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceVariant),
     contentAlignment = Alignment.Center,
   ) {
     Icon(
       painter = painterResource(R.drawable.ic_launcher_nobg),
       contentDescription = stringResource(R.string.hide_player_thumbnail),
-      tint = textBackgroundColor.copy(alpha = 0.7f),
+      tint = if (isNothing) tokens.textMuted else textBackgroundColor.copy(alpha = 0.7f),
       modifier = Modifier.size(120.dp),
     )
   }
@@ -886,7 +922,14 @@ private fun ThumbnailImage(
   cropArtwork: Boolean,
   modifier: Modifier = Modifier,
 ) {
-  Box(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant)) {
+  val isNothing = MaterialTheme.isNothingTheme
+  val tokens = MaterialTheme.nothing
+  Box(
+    modifier =
+      modifier
+        .fillMaxSize()
+        .background(if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceVariant),
+  ) {
     var currentUrl by remember(artworkUri) { mutableStateOf(artworkUri) }
     AsyncImage(
       model =
@@ -915,15 +958,31 @@ private fun ThumbnailImage(
 
 @Composable
 private fun SeekEffectOverlay(seekDirection: String, modifier: Modifier = Modifier) {
-  Text(
-    text = seekDirection,
-    color = Color.White,
-    fontSize = 16.sp,
-    fontWeight = FontWeight.Bold,
-    textAlign = TextAlign.Center,
-    modifier =
-      modifier.background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(8.dp),
-  )
+  val isNothing = MaterialTheme.isNothingTheme
+  val tokens = MaterialTheme.nothing
+  if (isNothing) {
+    Text(
+      text = seekDirection.uppercase(),
+      color = tokens.textPrimary,
+      style = NothingTextStyles.monoBadge,
+      textAlign = TextAlign.Center,
+      modifier =
+        modifier
+          .background(tokens.surface1, CircleShape)
+          .border(1.dp, tokens.border, CircleShape)
+          .padding(horizontal = 14.dp, vertical = 6.dp),
+    )
+  } else {
+    Text(
+      text = seekDirection,
+      color = Color.White,
+      fontSize = 16.sp,
+      fontWeight = FontWeight.Bold,
+      textAlign = TextAlign.Center,
+      modifier =
+        modifier.background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(8.dp)).padding(8.dp),
+    )
+  }
 }
 
 internal fun normalizeCanvasSongTitle(raw: String): String {
@@ -979,7 +1038,7 @@ internal fun splitAndNormalizeArtists(raw: String): List<String> {
       Regex(
         "(?:\\s*,\\s*|\\s*&\\s*|\\s+×\\s+|\\s+x\\s+|\\bfeat\\.?\\b|\\bft\\.?\\b|\\bfeaturing\\b|\\bwith\\b)",
         RegexOption.IGNORE_CASE,
-      )
+      ),
     )
     .map { it.replace(Regex("\\s+"), " ").trim() }
     .filter { it.isNotEmpty() }

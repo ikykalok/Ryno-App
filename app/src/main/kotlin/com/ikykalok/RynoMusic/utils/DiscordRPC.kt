@@ -1,10 +1,10 @@
 package com.ikykalok.RynoMusic.utils
 
+
+import echo.music.iad1tya.utils.*
 import android.content.Context
 import com.ikykalok.RynoMusic.BuildConfig
 import com.ikykalok.RynoMusic.R
-import echo.music.iad1tya.utils.dataStore
-import echo.music.iad1tya.utils.get
 import echo.music.iad1tya.constants.DiscordActivityButton1CustomUrlKey
 import echo.music.iad1tya.constants.DiscordActivityButton1EnabledKey
 import echo.music.iad1tya.constants.DiscordActivityButton1LabelKey
@@ -284,7 +284,7 @@ class DiscordRPC(
     val button2UrlSource = context.dataStore[DiscordActivityButton2UrlSourceKey] ?: "custom"
     val button2CustomUrl =
       context.dataStore[DiscordActivityButton2CustomUrlKey]
-        ?: "https://github.com/EchoMusicApp/Echo-Music"
+        ?: "https://github.com/ikykalok/Ryno-App"
 
     return buildList {
         if (button1Enabled) {

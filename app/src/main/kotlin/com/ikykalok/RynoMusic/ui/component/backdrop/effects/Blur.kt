@@ -17,7 +17,7 @@ import com.ikykalok.RynoMusic.ui.component.backdrop.isRenderEffectSupported
 
 fun BackdropEffectScope.blur(
   @FloatRange(from = 0.0) radius: Float,
-  edgeTreatment: TileMode = TileMode.Clamp
+  edgeTreatment: TileMode = TileMode.Clamp,
 ) {
   if (!isRenderEffectSupported()) return
   if (radius <= 0f) return

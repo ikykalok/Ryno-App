@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.extensions
 
+
+import echo.music.iad1tya.extensions.*
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -9,7 +11,7 @@ fun Modifier.SwipeGesture(
   enabled: Boolean = true,
   onSwipeRight: () -> Unit,
   onSwipeLeft: () -> Unit,
-  swipeThreshold: Float = 100f
+  swipeThreshold: Float = 100f,
 ): Modifier =
   if (enabled) {
     this.pointerInput(Unit) {
@@ -31,7 +33,7 @@ fun Modifier.SwipeGesture(
         onHorizontalDrag = { change, dragAmount ->
           change.consume()
           totalDrag += dragAmount
-        }
+        },
       )
     }
   } else {

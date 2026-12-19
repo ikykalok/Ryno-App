@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.di
 
+
+import echo.music.iad1tya.di.*
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -16,9 +18,7 @@ import dagger.hilt.components.SingletonComponent
 import echo.music.iad1tya.constants.MaxSongCacheSizeKey
 import echo.music.iad1tya.db.InternalDatabase
 import echo.music.iad1tya.db.MusicDatabase
-import echo.music.iad1tya.db.daos.TasteProfileDao
 import com.ikykalok.RynoMusic.generate.GenerationStatus
-import com.ikykalok.RynoMusic.generate.GenresRepository
 import com.ikykalok.RynoMusic.generate.LocalTasteEngine
 import com.ikykalok.RynoMusic.generate.RealGenerationStatus
 import com.ikykalok.RynoMusic.generate.RecommendationEngine
@@ -32,9 +32,6 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import echo.music.iad1tya.di.ApplicationScope
-import echo.music.iad1tya.di.DownloadCache
-import echo.music.iad1tya.di.PlayerCache
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -139,12 +136,14 @@ object AppModule {
               db.query("PRAGMA cache_size = -16000").close()
               db.query("PRAGMA wal_autocheckpoint = 1000").close()
               db.query("PRAGMA synchronous = NORMAL").close()
-              db.execSQL("DELETE FROM format WHERE (codecs = 'alac' OR bitrate = 1411200) AND id NOT LIKE 'local_%'")
+              db.execSQL(
+                "DELETE FROM format WHERE (codecs = 'alac' OR bitrate = 1411200) AND id NOT LIKE 'local_%'",
+              )
             } catch (e: Exception) {
               timber.log.Timber.tag("MusicDatabase").e(e, "Failed to set PRAGMA settings")
             }
           }
-        }
+        },
       )
       .build()
 
@@ -166,7 +165,7 @@ object AppModule {
       context.filesDir.resolve("exoplayer"),
       when (cacheSize) {
         -1 -> NoOpCacheEvictor()
-        else -> com.music.echo.playback.DynamicLruCacheEvictor(cacheSize * 1024 * 1024L)
+        else -> com.ikykalok.RynoMusic.playback.DynamicLruCacheEvictor(cacheSize * 1024 * 1024L)
       },
       databaseProvider,
     )

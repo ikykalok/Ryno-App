@@ -14,7 +14,7 @@ open class MusicWidgetReceiver : AppWidgetProvider() {
   override fun onUpdate(
     context: Context,
     appWidgetManager: AppWidgetManager,
-    appWidgetIds: IntArray
+    appWidgetIds: IntArray,
   ) {
     // Only trigger update through MusicService if it's already running
     // This prevents BackgroundServiceStartNotAllowedException on Android 14+
@@ -33,7 +33,7 @@ open class MusicWidgetReceiver : AppWidgetProvider() {
     context: Context,
     appWidgetManager: AppWidgetManager,
     appWidgetId: Int,
-    newOptions: Bundle
+    newOptions: Bundle,
   ) {
     super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
     // Trigger widget update when size changes
@@ -80,15 +80,15 @@ open class MusicWidgetReceiver : AppWidgetProvider() {
   }
 
   companion object {
-    const val ACTION_PLAY_PAUSE = "com.music.echo.widget.PLAY_PAUSE"
-    const val ACTION_LIKE = "com.music.echo.widget.LIKE"
-    const val ACTION_NEXT = "com.music.echo.widget.NEXT"
-    const val ACTION_PREVIOUS = "com.music.echo.widget.PREVIOUS"
-    const val ACTION_SHUFFLE = "com.music.echo.widget.SHUFFLE"
-    const val ACTION_REPEAT = "com.music.echo.widget.REPEAT"
-    const val ACTION_MUTE = "com.music.echo.widget.MUTE"
-    const val ACTION_SKIP_TO_QUEUE_ITEM = "com.music.echo.widget.SKIP_TO_QUEUE_ITEM"
-    const val ACTION_UPDATE_WIDGET = "com.music.echo.widget.UPDATE_WIDGET"
+    const val ACTION_PLAY_PAUSE = "com.ikykalok.RynoMusic.widget.PLAY_PAUSE"
+    const val ACTION_LIKE = "com.ikykalok.RynoMusic.widget.LIKE"
+    const val ACTION_NEXT = "com.ikykalok.RynoMusic.widget.NEXT"
+    const val ACTION_PREVIOUS = "com.ikykalok.RynoMusic.widget.PREVIOUS"
+    const val ACTION_SHUFFLE = "com.ikykalok.RynoMusic.widget.SHUFFLE"
+    const val ACTION_REPEAT = "com.ikykalok.RynoMusic.widget.REPEAT"
+    const val ACTION_MUTE = "com.ikykalok.RynoMusic.widget.MUTE"
+    const val ACTION_SKIP_TO_QUEUE_ITEM = "com.ikykalok.RynoMusic.widget.SKIP_TO_QUEUE_ITEM"
+    const val ACTION_UPDATE_WIDGET = "com.ikykalok.RynoMusic.widget.UPDATE_WIDGET"
     const val EXTRA_QUEUE_INDEX = "extra_queue_index"
   }
 }

@@ -1,4 +1,4 @@
-﻿package com.ikykalok.RynoMusic.ui.screens.podcast
+package com.ikykalok.RynoMusic.ui.screens.podcast
 
 import android.app.Activity
 import android.content.Context
@@ -100,7 +100,7 @@ private fun buildMediaSource(
 ): MediaSource {
   val okHttpFactory = OkHttpDataSource.Factory(okHttpClient)
   val chunkedFactory =
-    com.music.echo.playback.ChunkedDataSource.Factory(okHttpFactory, 1024 * 1024L)
+    com.ikykalok.RynoMusic.playback.ChunkedDataSource.Factory(okHttpFactory, 1024 * 1024L)
   val upstreamFactory = DefaultDataSource.Factory(context, chunkedFactory)
   val mediaSourceFactory = DefaultMediaSourceFactory(upstreamFactory)
 
@@ -804,4 +804,3 @@ fun PodcastVideoScreen(navController: NavController) {
     }
   }
 }
-

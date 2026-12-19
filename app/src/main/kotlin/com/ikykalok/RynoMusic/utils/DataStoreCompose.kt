@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.utils
 
+
+import echo.music.iad1tya.utils.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
@@ -9,7 +11,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import echo.music.iad1tya.extensions.toEnum
-import echo.music.iad1tya.utils.dataStore
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -81,7 +82,7 @@ inline fun <reified T : Enum<T>> rememberEnumPreference(
                 null
               }
             (if (value != null && value !is String) null else value as String?).toEnum(
-              defaultValue = defaultValue
+              defaultValue = defaultValue,
             )
           }
           .distinctUntilChanged()

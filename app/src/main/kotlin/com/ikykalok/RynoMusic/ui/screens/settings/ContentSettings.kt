@@ -33,7 +33,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -110,8 +109,10 @@ import echo.music.iad1tya.constants.ShowArtistBackgroundVideoKey
 import echo.music.iad1tya.constants.ShowArtistDescriptionKey
 import echo.music.iad1tya.constants.ShowArtistSubscriberCountKey
 import echo.music.iad1tya.constants.ShowArtistVideoKey
+import echo.music.iad1tya.constants.ShowHomeCommunityKey
+import echo.music.iad1tya.constants.ShowHomeHeroCarouselKey
+import echo.music.iad1tya.constants.ShowHomeMoodAndGenresKey
 import echo.music.iad1tya.constants.ShowMonthlyListenersKey
-import echo.music.iad1tya.constants.ShowSpeedDialKey
 import echo.music.iad1tya.constants.SponsorBlockEnabledKey
 import echo.music.iad1tya.constants.SpotifySpDcKey
 import echo.music.iad1tya.constants.SuggestionRegionKey
@@ -120,6 +121,7 @@ import echo.music.iad1tya.constants.TopSize
 import echo.music.iad1tya.lyrics.LyricsProviderRegistry
 import com.ikykalok.RynoMusic.ui.component.DraggableLyricsProviderItem
 import com.ikykalok.RynoMusic.ui.component.DraggableLyricsProviderList
+import com.ikykalok.RynoMusic.ui.component.EchoSwitch
 import com.ikykalok.RynoMusic.ui.component.EnumDialog
 import com.ikykalok.RynoMusic.ui.component.IconButton
 import com.ikykalok.RynoMusic.ui.component.Material3SettingsGroup
@@ -250,8 +252,12 @@ fun ContentSettings(
   val (lengthTop, onLengthTopChange) = rememberPreference(key = TopSize, defaultValue = "50")
   val (quickPicks, onQuickPicksChange) =
     rememberEnumPreference(key = QuickPicksKey, defaultValue = QuickPicks.QUICK_PICKS)
-  val (showSpeedDial, onShowSpeedDialChange) =
-    rememberPreference(key = ShowSpeedDialKey, defaultValue = true)
+  val (showHomeHeroCarousel, onShowHomeHeroCarouselChange) =
+    rememberPreference(key = ShowHomeHeroCarouselKey, defaultValue = true)
+  val (showHomeCommunity, onShowHomeCommunityChange) =
+    rememberPreference(key = ShowHomeCommunityKey, defaultValue = false)
+  val (showHomeMoodAndGenres, onShowHomeMoodAndGenresChange) =
+    rememberPreference(key = ShowHomeMoodAndGenresKey, defaultValue = false)
   val (randomizeHomeOrder, onRandomizeHomeOrderChange) =
     rememberPreference(RandomizeHomeOrderKey, defaultValue = false)
   val (ipVersion, onIpVersionChange) =
@@ -331,7 +337,7 @@ fun ContentSettings(
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(stringResource(R.string.enable_authentication))
-            Switch(
+            EchoSwitch(
               checked = authEnabled,
               onCheckedChange = {
                 authEnabled = it
@@ -368,7 +374,7 @@ fun ContentSettings(
             onProxyUsernameChange(if (authEnabled) tempProxyUsername else "")
             onProxyPasswordChange(if (authEnabled) tempProxyPassword else "")
             showProxyConfigurationDialog = false
-          }
+          },
         ) {
           Text(stringResource(R.string.save))
         }
@@ -462,7 +468,7 @@ fun ContentSettings(
             name = LyricsProviderRegistry.getDisplayName(name),
             icon = lyricsIcon,
           )
-        }
+        },
       )
     }
 
@@ -539,7 +545,7 @@ fun ContentSettings(
 
                 val rest = normalizedOrder.filter { it !in enabledProviders }
                 onLyricsProviderOrderChange(
-                  LyricsProviderRegistry.serializeProviderOrder(enabledOrder + rest)
+                  LyricsProviderRegistry.serializeProviderOrder(enabledOrder + rest),
                 )
               },
               modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -612,7 +618,7 @@ fun ContentSettings(
           onClick = {
             onLengthTopChange(tempLength.toInt().toString())
             showTopLengthDialog = false
-          }
+          },
         ) {
           Text(stringResource(R.string.save))
         }
@@ -660,13 +666,15 @@ fun ContentSettings(
 
   Column(
     Modifier.windowInsetsPadding(
-        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal)
+        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
       )
       .verticalScroll(scrollState)
-      .padding(horizontal = 16.dp)
+      .padding(horizontal = 16.dp),
   ) {
     Spacer(
-      Modifier.windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Top))
+      Modifier.windowInsetsPadding(
+        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Top),
+      ),
     )
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -706,11 +714,11 @@ fun ContentSettings(
             title = { Text("Force Opus Audio (itag 251)") },
             description = {
               Text(
-                "Force WebM/Opus streaming. Halves data usage and buffers 2x faster, but may lower raw bitrate."
+                "Force WebM/Opus streaming. Halves data usage and buffers 2x faster, but may lower raw bitrate.",
               )
             },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = forceOpus,
                 onCheckedChange = onForceOpusChange,
                 thumbContent = {
@@ -733,14 +741,14 @@ fun ContentSettings(
               Text("Use QUIC over UDP for zero-latency streaming (Restart required)")
             },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = enableCronet,
                 onCheckedChange = onEnableCronetChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (enableCronet) R.drawable.check else R.drawable.close
+                        id = if (enableCronet) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -758,7 +766,7 @@ fun ContentSettings(
               Text(
                 LanguageCodeToName.getOrElse(contentLanguage) {
                   stringResource(R.string.system_default)
-                }
+                },
               )
             },
             onClick = { showContentLanguageDialog = true },
@@ -771,7 +779,7 @@ fun ContentSettings(
               Text(
                 CountryCodeToName.getOrElse(contentCountry) {
                   stringResource(R.string.system_default)
-                }
+                },
               )
             },
             onClick = { showContentCountryDialog = true },
@@ -791,14 +799,14 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_explicit)) },
             description = { Text(stringResource(R.string.hide_explicit_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = hideExplicit,
                 onCheckedChange = onHideExplicitChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (hideExplicit) R.drawable.check else R.drawable.close
+                        id = if (hideExplicit) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -814,14 +822,14 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_video_songs)) },
             description = { Text(stringResource(R.string.hide_video_songs_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = hideVideoSongs,
                 onCheckedChange = onHideVideoSongsChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (hideVideoSongs) R.drawable.check else R.drawable.close
+                        id = if (hideVideoSongs) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -837,14 +845,14 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.hide_youtube_shorts)) },
             description = { Text(stringResource(R.string.hide_youtube_shorts_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = hideYoutubeShorts,
                 onCheckedChange = onHideYoutubeShortsChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (hideYoutubeShorts) R.drawable.check else R.drawable.close
+                        id = if (hideYoutubeShorts) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -860,14 +868,14 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.content_sponsor_block)) },
             description = { Text(stringResource(R.string.content_sponsor_block_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = sponsorBlockEnabled,
                 onCheckedChange = onSponsorBlockEnabledChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (sponsorBlockEnabled) R.drawable.check else R.drawable.close
+                        id = if (sponsorBlockEnabled) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -893,14 +901,14 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.show_album_canvas)) },
             description = { Text(stringResource(R.string.show_album_canvas_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = albumCanvasEnabled,
                 onCheckedChange = onAlbumCanvasEnabledChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (albumCanvasEnabled) R.drawable.check else R.drawable.close
+                        id = if (albumCanvasEnabled) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -909,7 +917,7 @@ fun ContentSettings(
               )
             },
             onClick = { onAlbumCanvasEnabledChange(!albumCanvasEnabled) },
-          )
+          ),
         ),
     )
 
@@ -931,7 +939,7 @@ fun ContentSettings(
                   Intent(
                     Settings.ACTION_APP_LOCALE_SETTINGS,
                     "package:${context.packageName}".toUri(),
-                  )
+                  ),
                 )
               },
             )
@@ -944,12 +952,12 @@ fun ContentSettings(
                 Text(
                   LanguageCodeToName.getOrElse(appLanguage) {
                     stringResource(R.string.system_default)
-                  }
+                  },
                 )
               },
               onClick = { showAppLanguageDialog = true },
             )
-          }
+          },
         ),
     )
 
@@ -971,11 +979,11 @@ fun ContentSettings(
                     IpVersion.AUTO -> stringResource(R.string.ip_version_auto)
                     IpVersion.IPV4 -> stringResource(R.string.ip_version_ipv4)
                     IpVersion.IPV6 -> stringResource(R.string.ip_version_ipv6)
-                  }
+                  },
                 )
               },
               onClick = { showIpVersionDialog = true },
-            )
+            ),
           )
           add(
             Material3SettingsItem(
@@ -984,14 +992,14 @@ fun ContentSettings(
               title = { Text(stringResource(R.string.enable_proxy)) },
               description = { Text(stringResource(R.string.enable_proxy_desc)) },
               trailingContent = {
-                Switch(
+                EchoSwitch(
                   checked = proxyEnabled,
                   onCheckedChange = onProxyEnabledChange,
                   thumbContent = {
                     Icon(
                       painter =
                         painterResource(
-                          id = if (proxyEnabled) R.drawable.check else R.drawable.close
+                          id = if (proxyEnabled) R.drawable.check else R.drawable.close,
                         ),
                       contentDescription = null,
                       modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1000,7 +1008,7 @@ fun ContentSettings(
                 )
               },
               onClick = { onProxyEnabledChange(!proxyEnabled) },
-            )
+            ),
           )
           if (proxyEnabled) {
             add(
@@ -1010,7 +1018,7 @@ fun ContentSettings(
                 title = { Text(stringResource(R.string.config_proxy)) },
                 description = { Text(stringResource(R.string.config_proxy_desc)) },
                 onClick = { showProxyConfigurationDialog = true },
-              )
+              ),
             )
           }
         },
@@ -1029,7 +1037,7 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.lyrics_romanization)) },
             description = { Text(stringResource(R.string.lyrics_romanization_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked =
                   lyricsRomanizeJapanese &&
                     lyricsRomanizeKorean &&
@@ -1055,7 +1063,7 @@ fun ContentSettings(
                       painterResource(
                         id =
                           if (lyricsRomanizeJapanese && lyricsRomanizeKorean) R.drawable.check
-                          else R.drawable.close
+                          else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1089,14 +1097,14 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.lyrics_romanize_as_main)) },
             description = { Text(stringResource(R.string.lyrics_romanize_as_main_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = lyricsRomanizeAsMain,
                 onCheckedChange = onLyricsRomanizeAsMainChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (lyricsRomanizeAsMain) R.drawable.check else R.drawable.close
+                        id = if (lyricsRomanizeAsMain) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1134,7 +1142,7 @@ fun ContentSettings(
                     stringResource(R.string.recommendation_source_youtube)
                   RecommendationSource.SPOTIFY ->
                     stringResource(R.string.recommendation_source_spotify)
-                }
+                },
               )
             },
             onClick = {
@@ -1163,14 +1171,14 @@ fun ContentSettings(
             title = { Text(stringResource(R.string.randomize_home_order)) },
             description = { Text(stringResource(R.string.randomize_home_order_desc)) },
             trailingContent = {
-              Switch(
+              EchoSwitch(
                 checked = randomizeHomeOrder,
                 onCheckedChange = onRandomizeHomeOrderChange,
                 thumbContent = {
                   Icon(
                     painter =
                       painterResource(
-                        id = if (randomizeHomeOrder) R.drawable.check else R.drawable.close
+                        id = if (randomizeHomeOrder) R.drawable.check else R.drawable.close,
                       ),
                     contentDescription = null,
                     modifier = Modifier.size(SwitchDefaults.IconSize),
@@ -1196,20 +1204,20 @@ fun ContentSettings(
                 when (quickPicks) {
                   QuickPicks.QUICK_PICKS -> stringResource(R.string.quick_picks)
                   QuickPicks.LAST_LISTEN -> stringResource(R.string.last_song_listened)
-                }
+                },
               )
             },
             onClick = { showQuickPicksDialog = true },
           ),
           Material3SettingsItem(
-            isHighlighted = (highlightKey == "Speed Dial"),
-            icon = painterResource(R.drawable.grid_view),
-            title = { Text("Speed Dial") },
-            description = { Text("Show Speed Dial on the Home Screen") },
+            isHighlighted = (highlightKey == stringResource(R.string.home_featured_carousel)),
+            icon = painterResource(R.drawable.album),
+            title = { Text(stringResource(R.string.home_featured_carousel)) },
+            description = { Text(stringResource(R.string.home_featured_carousel_desc)) },
             trailingContent = {
-              Switch(
-                checked = showSpeedDial,
-                onCheckedChange = { onShowSpeedDialChange(it) },
+              EchoSwitch(
+                checked = showHomeHeroCarousel,
+                onCheckedChange = { onShowHomeHeroCarouselChange(it) },
                 colors =
                   SwitchDefaults.colors(
                     checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
@@ -1217,7 +1225,43 @@ fun ContentSettings(
                   ),
               )
             },
-            onClick = { onShowSpeedDialChange(!showSpeedDial) },
+            onClick = { onShowHomeHeroCarouselChange(!showHomeHeroCarousel) },
+          ),
+          Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.from_the_community)),
+            icon = painterResource(R.drawable.group_outlined),
+            title = { Text(stringResource(R.string.from_the_community)) },
+            description = { Text(stringResource(R.string.home_community_desc)) },
+            trailingContent = {
+              EchoSwitch(
+                checked = showHomeCommunity,
+                onCheckedChange = { onShowHomeCommunityChange(it) },
+                colors =
+                  SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                  ),
+              )
+            },
+            onClick = { onShowHomeCommunityChange(!showHomeCommunity) },
+          ),
+          Material3SettingsItem(
+            isHighlighted = (highlightKey == stringResource(R.string.mood_and_genres)),
+            icon = painterResource(R.drawable.explore_outlined),
+            title = { Text(stringResource(R.string.mood_and_genres)) },
+            description = { Text(stringResource(R.string.home_mood_and_genres_desc)) },
+            trailingContent = {
+              EchoSwitch(
+                checked = showHomeMoodAndGenres,
+                onCheckedChange = { onShowHomeMoodAndGenresChange(it) },
+                colors =
+                  SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                  ),
+              )
+            },
+            onClick = { onShowHomeMoodAndGenresChange(!showHomeMoodAndGenres) },
           ),
         ),
     )
@@ -1226,8 +1270,8 @@ fun ContentSettings(
 
     Spacer(
       Modifier.windowInsetsPadding(
-        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom)
-      )
+        LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom),
+      ),
     )
   }
 

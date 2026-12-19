@@ -3,6 +3,9 @@
  * © Chartreux Westia — github.com/koiverse
  * GPL-3.0 License | Contributors: see git history
  * Do not remove or alter this notice. - Per GPL-3.0 Section 4 & Section 5
+ *
+ * Adapted from Vivi Music (vivimusic Project (C) 2026, GPL-3.0)
+ * https://github.com/vivizzz007/vivi-music
  */
 
 package com.ikykalok.RynoMusic.spotify
@@ -24,10 +27,10 @@ import kotlinx.serialization.json.Json
  * Client ID.
  *
  * Token acquisition requires a TOTP (Time-based One-Time Password) generated from a shared secret
- * that Spotify rotates periodically. The secret and its version are fetched from a
- * community-maintained GitHub Gist.
+ * that Spotify rotates periodically. The secret and its version are cached from a known default and
+ * refreshed when needed from a community-maintained GitHub Gist.
  *
- * Reference: https://github.com/sonic-liberation/spotube-plugin-spotify
+ * Implementation adapted from Vivi Music (com.music.spotify.SpotifyAuth).
  */
 object SpotifyAuth {
   private const val TOKEN_URL = "https://open.spotify.com/api/token"
@@ -104,7 +107,10 @@ object SpotifyAuth {
       }
     }
 
-    val body = withContext(Dispatchers.IO) { httpGet(tokenUrl, mapOf("Cookie" to cookieHeader)) }
+    val body =
+      withContext(Dispatchers.IO) {
+        httpGet(tokenUrl, mapOf("Cookie" to cookieHeader))
+      }
 
     val token = json.decodeFromString<SpotifyInternalToken>(body)
 

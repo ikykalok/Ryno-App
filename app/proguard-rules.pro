@@ -117,11 +117,11 @@
 
 ## Queue Persistence Rules
 # Keep queue-related classes to prevent serialization issues in release builds
--keep class echo.music.iad1tya.models.PersistQueue { *; }
--keep class echo.music.iad1tya.models.PersistPlayerState { *; }
--keep class echo.music.iad1tya.models.QueueData { *; }
--keep class echo.music.iad1tya.models.QueueType { *; }
--keep class echo.music.iad1tya.playback.queues.** { *; }
+-keep class com.ikykalok.RynoMusic.models.PersistQueue { *; }
+-keep class com.ikykalok.RynoMusic.models.PersistPlayerState { *; }
+-keep class com.ikykalok.RynoMusic.models.QueueData { *; }
+-keep class com.ikykalok.RynoMusic.models.QueueType { *; }
+-keep class com.ikykalok.RynoMusic.playback.queues.** { *; }
 
 # Keep serialization methods for queue persistence
 -keepclassmembers class * implements java.io.Serializable {
@@ -174,13 +174,27 @@
 }
 
 ## Listen Together Serialization
--keep class echo.music.iad1tya.listentogether.** { *; }
--keepclassmembers class echo.music.iad1tya.listentogether.** {
+-keep class com.ikykalok.RynoMusic.listentogether.** { *; }
+-keepclassmembers class com.ikykalok.RynoMusic.listentogether.** {
     *;
 }
--keepclassmembers class echo.music.iad1tya.listentogether.** {
+-keepclassmembers class com.ikykalok.RynoMusic.listentogether.** {
     *** Companion;
 }
--keepclasseswithmembers class echo.music.iad1tya.listentogether.** {
+-keepclasseswithmembers class com.ikykalok.RynoMusic.listentogether.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# ONNX Runtime (Beat This! beat tracking): its JNI code finds these classes, fields and methods
+# by name; renamed or removed by R8 the native run() aborts the process.
+-keep class ai.onnxruntime.** { *; }
+-keepclasseswithmembernames class ai.onnxruntime.** { native <methods>; }
+-dontwarn ai.onnxruntime.**
+
+# Rust metadata cleaner (rust/echo_metadata): NativeMetadataCleaner.nativeClean() builds
+# CleanedMetadata, VersionInfo and reads VersionType's constants over JNI, so these classes
+# must keep their exact names and constructor descriptors. Without this, R8 narrows
+# CleanedMetadata's List parameters to ArrayList and renames VersionInfo, the JNI
+# NewObject lookup misses with NoSuchMethodError, and every lyrics search crashes in
+# release builds (#1119, #1128, #1140).
+-keep class com.ikykalok.RynoMusic.metadata.models.** { *; }

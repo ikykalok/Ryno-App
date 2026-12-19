@@ -1,4 +1,4 @@
-﻿package com.ikykalok.RynoMusic.ui.component
+package com.ikykalok.RynoMusic.ui.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -110,4 +110,3 @@ fun LazyListScope.podcastHome(
     }
   }
 }
-

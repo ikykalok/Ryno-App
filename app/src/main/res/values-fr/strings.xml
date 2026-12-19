@@ -1,13 +1,6 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-
-<!-- Upstream InnerTune strings -->
-<!-- Do not add new features here -->
-<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
-<!-- "InnerTune" is replaced with "echomusic" -->
-<!-- Translators: Do not modify this file for translations, use InnerTune's Weblate instead. -->
-
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <!-- Bottom navigation -->
+    
     <string name="home">Accueil</string>
     <string name="music">Musique</string>
     <string name="songs">Titres</string>
@@ -15,12 +8,12 @@
     <string name="albums">Albums</string>
     <string name="playlists">Playlists</string>
 
-    <!-- Top bar -->
+    
     <plurals name="n_selected">
         <item quantity="other">%d sélectionnés</item>
     </plurals>
 
-    <!-- Home -->
+    
     <string name="history">Historique</string>
     <string name="stats">Statistiques</string>
     <string name="mood_and_genres">Ambiances et genres</string>
@@ -33,18 +26,18 @@
     <string name="similar_to">Similaire à</string>
     <string name="new_release_albums">Nouveaux albums</string>
 
-    <!-- History -->
+    
     <string name="today">Aujourd\'hui</string>
     <string name="yesterday">Hier</string>
     <string name="this_week">Cette semaine</string>
     <string name="last_week">Semaine dernière</string>
 
-    <!-- Stats -->
+    
     <string name="most_played_songs">Titres les plus écoutés</string>
     <string name="most_played_artists">Artistes les plus écoutés</string>
     <string name="most_played_albums">Albums les plus écoutés</string>
 
-    <!-- Search -->
+    
     <string name="search">Rechercher</string>
     <string name="search_yt_music">Rechercher sur YouTube Music…</string>
     <string name="search_library">Rechercher dans la bibliothèque…</string>
@@ -89,20 +82,20 @@
     <string name="filter_bookmarked">Enregistrés</string>
     <string name="no_results_found">Aucun résultat trouvé</string>
 
-    <!-- Library -->
+    
     <string name="library_song_empty">Les titres de la bibliothèque apparaîtront ici</string>
     <string name="library_artist_empty">Les artistes de la bibliothèque apparaîtront ici</string>
     <string name="library_album_empty">Les albums de la bibliothèque apparaîtront ici</string>
     <string name="library_playlist_empty">Vos playlists apparaîtront ici</string>
 
-    <!-- Artist screen -->
+    
     <string name="from_your_library">Dans votre bibliothèque</string>
 
-    <!-- Album screen -->
+    
     <string name="other_versions">Autres versions</string>
     <string name="album_description_placeholder">Ceci est une description provisoire pour l\'album. Bonne écoute des titres ci-dessous !</string>
 
-    <!-- Playlist -->
+    
     <string name="liked_songs">Titres aimés</string>
     <string name="downloaded_songs">Titres téléchargés</string>
     <string name="playlist_is_empty">La playlist est vide</string>
@@ -110,7 +103,7 @@
     <string name="delete_playlist_confirm">Voulez-vous vraiment supprimer la playlist « %s » ?</string>
     <string name="you_might_also_like">Playlist associée</string>
 
-    <!-- Button -->
+    
     <string name="retry">Réessayer</string>
     <string name="radio">Radio</string>
     <string name="shuffle">Lecture aléatoire</string>
@@ -118,7 +111,7 @@
     <string name="shuffle_label">Lecture aléatoire</string>
     <string name="reset">Réinitialiser</string>
 
-    <!-- Menu -->
+    
     <string name="details">Détails</string>
     <string name="edit">Modifier</string>
     <string name="start_radio">Démarrer la radio</string>
@@ -159,18 +152,18 @@
     <string name="advanced">Avancé</string>
     <string name="tempo_and_pitch">Tempo et tonalité</string>
 
-    <!-- Create Playlist -->
+    
     <string name="create_playlist_normally">Normalement</string>
     <string name="create_playlist_with_ai">Créer avec l\'IA</string>
 
-    <!-- Import Playlist -->
+    
     <string name="import_from_spotify">Importer depuis Spotify</string>
     <string name="import_from_youtube_music">Importer depuis YouTube Music</string>
     <string name="import_youtube_music_playlist_title">Importer une playlist depuis YouTube Music</string>
     <string name="import_youtube_music_playlist_desc">Collez le lien de la playlist publique YouTube Music ci-dessous</string>
     <string name="invalid_playlist_url">URL de playlist invalide</string>
 
-    <!-- Sort menu -->
+    
     <string name="sort_by_create_date">Date d\'ajout</string>
     <string name="sort_by_name">Nom</string>
     <string name="sort_by_artist">Artiste</string>
@@ -180,7 +173,7 @@
     <string name="sort_by_play_time">Temps d\'écoute</string>
     <string name="sort_by_custom">Ordre personnalisé</string>
 
-    <!-- Dialog -->
+    
     <string name="media_id">Identifiant multimédia</string>
     <string name="mime_type">Type MIME</string>
     <string name="codecs">Codecs</string>
@@ -232,7 +225,7 @@
     <string name="duplicates_description_single">Le titre figure déjà dans votre playlist</string>
     <string name="duplicates_description_multiple">%d titres figurent déjà dans votre playlist</string>
 
-    <!-- Noun -->
+    
     <plurals name="n_song">
         <item quantity="one">%d titre</item>
         <item quantity="other">%d titres</item>
@@ -267,13 +260,13 @@
         <item quantity="other">%d fichiers APK trouvés</item>
     </plurals>
 
-    <!-- Snackbar -->
+    
     <string name="playlist_imported">Playlist importée</string>
     <string name="removed_song_from_playlist">« %s » retiré de la playlist</string>
     <string name="playlist_synced">Playlist synchronisée</string>
     <string name="undo">Annuler</string>
 
-    <!-- Player -->
+    
     <string name="lyrics_not_found">Paroles introuvables</string>
     <string name="sleep_timer">Minuteur de veille</string>
     <string name="end_of_song">Fin du titre</string>
@@ -286,7 +279,7 @@
     <string name="error_timeout">Délai d\'attente dépassé</string>
     <string name="error_unknown">Erreur inconnue</string>
 
-    <!-- Player action -->
+    
     <string name="action_like">Aimer</string>
     <string name="action_like_all">Tout aimer</string>
     <string name="action_remove_like">Retirer le j\'aime</string>
@@ -297,14 +290,14 @@
     <string name="repeat_mode_one">Répéter le titre actuel</string>
     <string name="repeat_mode_all">Répéter la file d\'attente</string>
 
-    <!-- Queue Title -->
+    
     <string name="queue_all_songs">Tous les titres</string>
     <string name="queue_searched_songs">Titres recherchés</string>
 
-    <!-- Notification name -->
+    
     <string name="music_player">Lecteur de musique</string>
 
-    <!-- Settings -->
+    
     <string name="settings">Paramètres</string>
     <string name="appearance">Apparence</string>
     <string name="theme">Thème</string>
@@ -544,7 +537,7 @@
     <string name="status_online">En ligne</string>
     <string name="status_offline">Hors ligne</string>
     <string name="status_checking">Vérification en cours...</string>
-    <!-- Recognition Notification -->
+    
     <string name="recognition_notification_channel_name">Reconnaissance musicale</string>
     <string name="recognition_notification_channel_desc">Affiche une notification pendant l\'identification d\'un morceau depuis les réglages rapides</string>
     <string name="recognition_notification_listening">Écoute musicale en cours…</string>
@@ -558,7 +551,7 @@
     <string name="export_directory_unavailable">Impossible d\'accéder à un dossier d\'exportation sur cet appareil. Veuillez en définir un manuellement.</string>
     <string name="set_listenbrainz_token">Définir le jeton ListenBrainz</string>
 
-    <!-- Echo Extractor Settings -->
+    
     <string name="youtube_decryption_settings">Echo Extractor</string>
     <string name="youtube_decryption_desc">Configurer les paramètres de l\'extracteur</string>
     <string name="youtube_decryption_support">Echo Extractor</string>
@@ -575,9 +568,9 @@
     <string name="minutes_label">Minutes</string>
     <string name="seconds_label">Secondes</string>
 
-    <!-- Liquid Glass Effects -->
+    
 
-    <!-- Liquid Glass Effects -->
+    
     <string name="liquid_glass">Liquid Glass (Bêta)</string>
     <string name="player_background_liquid_glass">Liquid Glass</string>
     <string name="liquid_glass_settings">Liquid Glass (Bêta)</string>
@@ -908,7 +901,7 @@
     <string name="listen_together_logs_desc">Gérer les paramètres Journaux de connexion</string>
     <string name="listen_together_choose_server_desc">Gérer les paramètres Choisir un serveur</string>
 
-    <!-- Echo Brain -->
+    
     <string name="echo_brain_analyzed_artists">Artistes analysés</string>
     <plurals name="echo_brain_artists_mapped">
         <item quantity="one">%1$d artiste cartographié</item>
@@ -944,7 +937,7 @@
     <string name="echo_brain_reset_profile_desc">Effacer toutes les données apprises et recommencer</string>
     <string name="echo_brain_total_interactions">Interactions totales</string>
 
-    <!-- Missing translations - added to fix ExtraTranslation CI -->
+    
     <string name="add_folder">Ajouter un dossier</string>
     <string name="added_to_queue_next">Ajouté à la file d\'attente ensuite</string>
     <string name="all_downloads_removed">Tous les téléchargements ont été supprimés</string>
@@ -1024,8 +1017,8 @@
     <string name="seek_back_ten_short">−10 s</string>
     <string name="seek_forward_ten_short">+10 s</string>
 
-    <!-- Theme & UI -->
+    
     <string name="theme_mode_monochrome">Monochrome</string>
     <string name="theme_mode_monochrome_desc">Niveaux de gris neutres purs à fort contraste</string>
-</resources>
-
+<string name="ai_provider_aimlapi_help_desc">Configurez les paramètres IA pour la clé AI/ML API et les réglages du modèle</string>
+    </resources>

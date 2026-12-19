@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.constants
 
+
+import echo.music.iad1tya.constants.*
 import echo.music.iad1tya.ui.screens.OptionStats
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -10,8 +12,7 @@ enum class StatPeriod {
   MONTH_3,
   MONTH_6,
   YEAR_1,
-  ALL,
-  ;
+  ALL;
 
   fun toTimeMillis(): Long =
     when (this) {

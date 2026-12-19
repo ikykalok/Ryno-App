@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.utils
 
+
+import echo.music.iad1tya.utils.*
 import android.content.ContentUris
 import android.os.Build
 import android.provider.MediaStore
@@ -22,8 +24,8 @@ class LocalAlbumArtFetcher(
     val albumUri = ContentUris.withAppendedId(MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI, albumId)
     val bitmap =
       runCatching {
-          options.context.contentResolver.loadThumbnail(albumUri, Size(SIZE, SIZE), null)
-        }
+        options.context.contentResolver.loadThumbnail(albumUri, Size(SIZE, SIZE), null)
+      }
         .getOrNull() ?: return null
     return ImageFetchResult(
       image = bitmap.asImage(),

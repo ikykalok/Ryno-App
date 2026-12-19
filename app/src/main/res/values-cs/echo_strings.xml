@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="explore">Prozkoumat</string>
     <string name="liked">Oblíbené</string>
@@ -646,4 +646,5 @@
     <string name="discord_activity_name_description">Vlastní název aktivity (ponechte prázdné pro výchozí)</string>
     <string name="discord_advanced_mode">Pokročilý režim</string>
     <string name="discord_advanced_mode_description">Zobrazit dodatečné možnosti přizpůsobení pro stav na Discordu</string>
-</resources>
+<string name="ai_provider_aimlapi_help">Navštivte aimlapi.com/app/keys</string>
+    </resources>

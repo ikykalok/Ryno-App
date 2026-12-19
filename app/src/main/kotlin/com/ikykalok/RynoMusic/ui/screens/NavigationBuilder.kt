@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.ui.screens
 
+
+import echo.music.iad1tya.ui.screens.*
 import android.app.Activity
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -21,6 +23,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import com.music.innertube.pages.PodcastPage
 import echo.music.iad1tya.constants.DarkModeKey
+import echo.music.iad1tya.constants.IsNothingThemeKey
 import echo.music.iad1tya.constants.PureBlackKey
 import com.ikykalok.RynoMusic.echomusic.changelog.ChangelogScreen
 import com.ikykalok.RynoMusic.echomusic.commitscreen.CommitScreen
@@ -52,6 +55,7 @@ import com.ikykalok.RynoMusic.ui.screens.settings.AccountSettingsScreen
 import com.ikykalok.RynoMusic.ui.screens.settings.AiSettings
 import com.ikykalok.RynoMusic.ui.screens.settings.AppIconSettingsScreen
 import com.ikykalok.RynoMusic.ui.screens.settings.AppearanceSettings
+import com.ikykalok.RynoMusic.ui.screens.settings.AppearanceSettingsSection
 import com.ikykalok.RynoMusic.ui.screens.settings.BackupAndRestore
 import com.ikykalok.RynoMusic.ui.screens.settings.BlockedArtistsScreen
 import com.ikykalok.RynoMusic.ui.screens.settings.ContentSettings
@@ -81,15 +85,23 @@ fun NavGraphBuilder.navigationBuilder(
     HomeScreen(navController = navController, snackbarHostState = snackbarHostState)
   }
 
+  composable(Screens.Podcast.route) {
+    com.ikykalok.RynoMusic.ui.screens.podcast.PodcastsScreen(navController = navController)
+  }
+
   composable(Screens.Search.route) {
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
+    val isNothingTheme by rememberPreference(IsNothingThemeKey, defaultValue = false)
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme =
       remember(darkTheme, isSystemInDarkTheme) {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
       }
-    val pureBlack = remember(pureBlackEnabled, useDarkTheme) { pureBlackEnabled && useDarkTheme }
+    val pureBlack =
+      remember(pureBlackEnabled, useDarkTheme, isNothingTheme) {
+        !isNothingTheme && pureBlackEnabled && useDarkTheme
+      }
     SearchScreen(navController = navController, pureBlack = pureBlack)
   }
 
@@ -111,10 +123,6 @@ fun NavGraphBuilder.navigationBuilder(
 
   composable("music_flow") { MusicFlowScreen(navController) }
 
-  composable("podcasts") {
-    com.ikykalok.RynoMusic.ui.screens.podcast.PodcastsScreen(navController = navController)
-  }
-
   composable(
     route = "podcast_video",
     enterTransition = { fadeIn(tween(300)) },
@@ -129,7 +137,7 @@ fun NavGraphBuilder.navigationBuilder(
 
   composable("stats") { StatsScreen(navController) }
 
-  composable("wrapped") { com.music.echo.ui.screens.wrapped.WrappedScreen(navController) }
+  composable("wrapped") { com.ikykalok.RynoMusic.ui.screens.wrapped.WrappedScreen(navController) }
 
   composable("mood_and_genres") { MoodAndGenresScreen(navController, scrollBehavior) }
 
@@ -322,7 +330,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     UpdateSettings(
@@ -333,13 +341,19 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable(
+    route = "settings/audio_lab",
+  ) {
+    com.ikykalok.RynoMusic.ui.screens.settings.AudioLabScreen(navController, scrollBehavior)
+  }
+
+  composable(
     route = "settings/account?highlightKey={highlightKey}",
     arguments =
       listOf(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     AccountSettingsScreen(
@@ -356,7 +370,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     AccountSettingsScreen(
@@ -380,7 +394,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     AppearanceSettings(
@@ -389,6 +403,27 @@ fun NavGraphBuilder.navigationBuilder(
       activity,
       snackbarHostState,
       highlightKey = backStackEntry.arguments?.getString("highlightKey"),
+    )
+  }
+
+  composable(
+    route = "settings/appearance/section/{section}?highlightKey={highlightKey}",
+    arguments =
+      listOf(
+        navArgument("section") { type = NavType.StringType },
+        navArgument("highlightKey") {
+          type = NavType.StringType
+          nullable = true
+        },
+      ),
+  ) { backStackEntry ->
+    AppearanceSettings(
+      navController,
+      scrollBehavior,
+      activity,
+      snackbarHostState,
+      highlightKey = backStackEntry.arguments?.getString("highlightKey"),
+      section = AppearanceSettingsSection.fromId(backStackEntry.arguments?.getString("section")),
     )
   }
 
@@ -401,7 +436,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     com.ikykalok.RynoMusic.ui.screens.settings.HapticsSettings(
@@ -418,11 +453,11 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable("settings/appearance/font") {
-    com.music.echo.ui.screens.settings.FontSelectionScreen(navController, scrollBehavior)
+    com.ikykalok.RynoMusic.ui.screens.settings.FontSelectionScreen(navController, scrollBehavior)
   }
 
   composable("settings/listening_summary") {
-    com.music.echo.ui.screens.ListeningSummaryScreen(navController)
+    com.ikykalok.RynoMusic.ui.screens.ListeningSummaryScreen(navController)
   }
 
   composable(
@@ -443,7 +478,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     ContentSettings(
@@ -462,7 +497,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     AiSettings(
@@ -479,7 +514,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     PlayerSettings(
@@ -487,6 +522,10 @@ fun NavGraphBuilder.navigationBuilder(
       scrollBehavior,
       highlightKey = backStackEntry.arguments?.getString("highlightKey"),
     )
+  }
+
+  composable("settings/player/transitions") {
+    com.ikykalok.RynoMusic.ui.screens.settings.TransitionsSettings(navController, scrollBehavior)
   }
 
   composable(
@@ -522,7 +561,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     PrivacySettings(
@@ -539,7 +578,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     BackupAndRestore(
@@ -550,7 +589,7 @@ fun NavGraphBuilder.navigationBuilder(
   }
 
   composable("settings/extensions") {
-    com.music.echo.ui.screens.settings.ExtensionSettingsScreen(
+    com.ikykalok.RynoMusic.ui.screens.settings.ExtensionSettingsScreen(
       navController = navController,
       scrollBehavior = scrollBehavior,
     )
@@ -599,7 +638,7 @@ fun NavGraphBuilder.navigationBuilder(
         navArgument("highlightKey") {
           type = NavType.StringType
           nullable = true
-        }
+        },
       ),
   ) { backStackEntry ->
     AboutScreen(
@@ -627,9 +666,9 @@ fun NavGraphBuilder.navigationBuilder(
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(
         context.applicationContext,
-        com.music.echo.cloud.CloudEntryPoint::class.java,
+        com.ikykalok.RynoMusic.cloud.CloudEntryPoint::class.java,
       )
-    com.music.echo.ui.screens.settings.cloud.NavidromeLoginScreen(
+    com.ikykalok.RynoMusic.ui.screens.settings.cloud.NavidromeLoginScreen(
       navController,
       entryPoint.navidromeRepository(),
     )
@@ -640,9 +679,9 @@ fun NavGraphBuilder.navigationBuilder(
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(
         context.applicationContext,
-        com.music.echo.cloud.CloudEntryPoint::class.java,
+        com.ikykalok.RynoMusic.cloud.CloudEntryPoint::class.java,
       )
-    com.music.echo.ui.screens.settings.cloud.NavidromeDashboardScreen(
+    com.ikykalok.RynoMusic.ui.screens.settings.cloud.NavidromeDashboardScreen(
       navController,
       entryPoint.navidromeRepository(),
     )
@@ -653,9 +692,9 @@ fun NavGraphBuilder.navigationBuilder(
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(
         context.applicationContext,
-        com.music.echo.cloud.CloudEntryPoint::class.java,
+        com.ikykalok.RynoMusic.cloud.CloudEntryPoint::class.java,
       )
-    com.music.echo.ui.screens.settings.cloud.JellyfinLoginScreen(
+    com.ikykalok.RynoMusic.ui.screens.settings.cloud.JellyfinLoginScreen(
       navController,
       entryPoint.jellyfinRepository(),
     )
@@ -666,9 +705,9 @@ fun NavGraphBuilder.navigationBuilder(
     val entryPoint =
       dagger.hilt.android.EntryPointAccessors.fromApplication(
         context.applicationContext,
-        com.music.echo.cloud.CloudEntryPoint::class.java,
+        com.ikykalok.RynoMusic.cloud.CloudEntryPoint::class.java,
       )
-    com.music.echo.ui.screens.settings.cloud.JellyfinDashboardScreen(
+    com.ikykalok.RynoMusic.ui.screens.settings.cloud.JellyfinDashboardScreen(
       navController,
       entryPoint.jellyfinRepository(),
     )

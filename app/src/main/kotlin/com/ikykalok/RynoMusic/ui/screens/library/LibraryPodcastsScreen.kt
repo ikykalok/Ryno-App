@@ -1,4 +1,4 @@
-﻿package com.ikykalok.RynoMusic.ui.screens.library
+package com.ikykalok.RynoMusic.ui.screens.library
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -106,4 +106,3 @@ fun LibraryPodcastsScreen(
     }
   }
 }
-

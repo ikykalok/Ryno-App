@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.di
 
+
+import echo.music.iad1tya.di.*
 import android.content.Context
 import dagger.Module
 import dagger.Provides
@@ -16,7 +18,7 @@ object NetworkModule {
   @Provides
   @Singleton
   fun provideNetworkConnectivityObserver(
-    @ApplicationContext context: Context
+    @ApplicationContext context: Context,
   ): NetworkConnectivityObserver {
     return NetworkConnectivityObserver(context)
   }

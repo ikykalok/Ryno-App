@@ -65,11 +65,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -119,8 +119,8 @@ constructor(
               it[HideVideoSongsKey]
             } catch (e: Exception) {
               null
-            }) ?: false
-          )
+            }) ?: false,
+          ),
         )
       }
       .distinctUntilChanged()
@@ -267,7 +267,7 @@ constructor(
             it[HideExplicitKey]
           } catch (e: Exception) {
             null
-          }) ?: false
+          }) ?: false,
         )
       }
       .distinctUntilChanged()
@@ -341,7 +341,7 @@ constructor(
             it[HideYoutubeShortsKey]
           } catch (e: Exception) {
             null
-          }) ?: false
+          }) ?: false,
         )
       }
       .distinctUntilChanged()
@@ -367,8 +367,8 @@ constructor(
 }
 
 /**
- * Followed podcast shows (saved playlists known as shows, see [PodcastShowStore]) and their
- * latest episodes, for the Library's Podcast tab and the Home Podcast chip.
+ * Followed podcast shows (saved playlists known as shows, see [PodcastShowStore]) and their latest
+ * episodes, for the Library's Podcast tab and the Home Podcast chip.
  */
 @HiltViewModel
 class PodcastsViewModel
@@ -569,7 +569,7 @@ constructor(
             it[HideVideoSongsKey]
           } catch (e: Exception) {
             null
-          }) ?: false
+          }) ?: false,
         )
       }
       .distinctUntilChanged()

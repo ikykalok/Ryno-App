@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.utils
 
+
+import echo.music.iad1tya.utils.*
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
@@ -10,10 +12,9 @@ import java.io.FileNotFoundException
 import timber.log.Timber
 
 /**
- * Serves the covers referenced by [AutomotiveArtwork.contentUriFor] to Android
- * Auto, Automotive OS and the instrument cluster, which only load local artwork
- * URIs. Exported because those run in other processes; only URIs signed by this
- * install are served, read-only.
+ * Serves the covers referenced by [AutomotiveArtwork.contentUriFor] to Android Auto, Automotive OS
+ * and the instrument cluster, which only load local artwork URIs. Exported because those run in
+ * other processes; only URIs signed by this install are served, read-only.
  */
 class AutomotiveArtworkProvider : ContentProvider() {
 

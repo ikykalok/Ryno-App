@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="explore">گشت و گذار</string>
     <string name="tab_explore">گشت و گذار</string>
@@ -62,7 +62,7 @@
     <string name="added_to_queue">به صف پخش اضافه شد</string>
     <string name="remove_from_cache">حذف از حافظه پنهان (کِش)</string>
     <string name="save_album">ذخیره آلبوم</string>
-    <!-- Artist about section -->
+    
     <string name="about_artist">درباره هنرمند</string>
     <string name="about_album">درباره آلبوم</string>
     <string name="about_playlist">درباره لیست پخش</string>
@@ -77,7 +77,7 @@
     <string name="show_artist_background_video">نمایش ویدیوی پس‌زمینه هنرمند</string>
     <string name="show_artist_background_video_desc">نمایش یک ویدیوی متحرک پشت تصویر هنرمند</string>
 
-    <!-- Menu descriptions -->
+    
     <string name="download_playlist_desc">دانلود تمام آهنگ‌ها برای پخش آفلاین</string>
     <string name="remove_download_playlist_desc">حذف تمام آهنگ‌های دانلود شده از این لیست پخش</string>
     <string name="download_in_progress_desc">دانلود در حال انجام است</string>
@@ -196,14 +196,14 @@
     <string name="yt_sync">همگام‌سازی خودکار با حساب کاربری</string>
     <string name="more_content">محتوای بیشتر</string>
     
-    <!-- Playlist cover edit -->
+    
     <string name="edit_playlist_cover">ویرایش کاور لیست پخش</string>
     <string name="edit_playlist_cover_note">توجه: برای تغییر کاور لیست پخش، حساب شما باید به یک شماره تلفن متصل و در یوتیوب موزیک تأیید شده باشد.</string>
     <string name="edit_playlist_cover_note_wait">پس از انتخاب تصویر، لطفاً چند لحظه صبر کنید تا کاور جدید در لیست پخش ظاهر شود.</string>
     <string name="choose_from_library">انتخاب از گالری</string>
     <string name="remove_custom_image">حذف تصویر سفارشی</string>
 
-    <!-- General -->
+    
     <string name="general">عمومی</string>
     <string name="proxy">پروکسی</string>
     <string name="default_lib_chips">تغییر دسته‌بندی پیش‌فرض کتابخانه</string>
@@ -291,7 +291,7 @@
         <item quantity="other">%d ثانیه</item>
     </plurals>
 
-    <!-- Player Settings -->
+    
     <string name="disable_load_more_when_repeat_all">غیرفعال کردن بارگذاری بیشتر در حالت تکرار همه</string>
     <string name="disable_load_more_when_repeat_all_desc">هنگامی که حالت «تکرار همه» فعال است، آهنگ‌های جدید یا مشابه به صورت خودکار بارگذاری نشوند</string>
     <string name="pause_music_when_media_is_muted">توقف پخش موسیقی هنگام بی‌صدا شدن دستگاه</string>
@@ -306,7 +306,7 @@
     <string name="crossfade_beta_title">قابلیت آزمایشی (بتا)</string>
     <string name="crossfade_beta_message">قابلیت Crossfade نوپا است و ممکن است باگ داشته باشد. در صورت بروز هرگونه مشکل، آن را گزارش دهید.\n\nاین قابلیت به دلیل محدودیت‌های فنی، فرآیند صوتی سیستم (audio offload) را غیرفعال می‌کند.</string>
 
-    <!-- Romanization Settings -->
+    
     <string name="lyrics_romanization_cyrillic">سیریلیک</string>
     <string name="lyrics_romanize_title">رومانیزاسیون (لاتین‌نویسی)</string>
     <string name="lyrics_romanization">رومانیزاسیون متن آهنگ</string>
@@ -329,10 +329,10 @@
     <string name="line_by_line_dialog_enable">فعال‌سازی</string>
     <string name="romanize_current_track">لاتین‌نویسی آهنگ فعلی</string>
 
-    <!-- Lyrics Offset Settings -->
+    
     <string name="lyrics_offset">جابه‌جایی زمانی متن آهنگ</string>
 
-    <!-- Material 3 Settings Sections -->
+    
     <string name="settings_section_ui">رابط کاربری</string>
     <string name="settings_section_privacy">حریم خصوصی و امنیت</string>
     <string name="settings_section_player">پلیر و رسانه</string>
@@ -340,19 +340,19 @@
     <string name="settings_section_storage">ذخیره‌سازی و داده‌ها</string>
     <string name="settings_section_system">سیستم و درباره برنامه</string>
 
-    <!-- Updater -->
+    
     <string name="updater">به‌روزرسان</string>
     <string name="check_for_updates">بررسی خودکار برای به‌روزرسانی‌ها</string>
     <string name="update_available_title">نسخه جدید در دسترس است</string>
     <string name="update_channel_name">به‌روزرسانی‌های برنامه</string>
     <string name="update_channel_desc">اعلان‌های مربوط به نسخه‌های جدید</string>
 
-    <!-- Offload -->
+    
     <string name="audio_offload">فعال‌سازی Audio Offload</string>
     <string name="audio_offload_description">استفاده از مسیر صوتی سخت‌افزاری مجزا برای پخش. غیرفعال کردن این گزینه ممکن است مصرف باتری را افزایش دهد اما برای حل مشکلات پخش یا پردازش‌های صوتی مفید است.</string>
     <string name="audio_offload_disabled_by_crossfade">به دلیل فعال بودن Crossfade غیرفعال شد</string>
 
-    <!-- Google Cast -->
+    
     <string name="google_cast">گوگل کست (Google Cast)</string>
     <string name="google_cast_description">فعال‌سازی پخش صدا روی کروم‌کست و سایر دستگاه‌های مجهز به ویژگی کست</string>
 
@@ -363,7 +363,7 @@
     <string name="username">نام کاربری</string>
     <string name="password">رمز عبور</string>
 
-    <!-- Last.fm -->
+    
     <string name="lastfm_integration">اتصال به Last.fm</string>
     <string name="enable_scrobbling">فعال‌سازی اسکرابل (ثبت سوابق پخش)</string>
     <string name="lastfm_now_playing">ارسال وضعیت «در حال پخش»</string>
@@ -416,7 +416,7 @@
     <string name="cache_size_warning_message">شما محدودیتی برای حافظه پنهان انتخاب کرده‌اید که از مقدار فعلی مورد استفاده برنامه (%1$s) کمتر است. در صورت ادامه، ممکن است برنامه برای رسیدن به حد جدید برخی از فایل‌های %2$s کِش‌شده را حذف کند. آیا ادامه می‌دهید؟</string>
     <string name="cache_size_warning_confirm">ادامه</string>
 
-    <!-- Lyrics Animation Styles -->
+    
     <string name="lyrics_animation_style">سبک انیمیشن کلمه به کلمه</string>
     <string name="none">بدون انیمیشن</string>
     <string name="fade">محو شدن (Fade)</string>
@@ -473,7 +473,7 @@
     <string name="wrapped_create_playlist">ساخت لیست پخش</string>
     <string name="wrapped_playlist_saved">لیست پخش ذخیره شد</string>
 
-    <!-- Equalizer UI -->
+    
     <plurals name="profiles_count">
         <item quantity="one">%d پروفایل</item>
         <item quantity="other">%d پروفایل</item>
@@ -495,7 +495,7 @@
     <string name="error_title">خطا</string>
     <string name="error_eq_apply_failed">خطا در اعمال پروفایل اکولایزر: %1$s</string>
 
-    <!-- Equalizer Strings -->
+    
     <string name="echo_equalizer">اکولایزر</string>
     <string name="echo_equalizer_desc">تنظیم آکوستیک و افکت‌های حرفه‌ای صدا</string>
     <string name="eq_simple">ساده</string>
@@ -536,7 +536,7 @@
     <string name="eq_delete_selected">حذف</string>
     <string name="eq_no_custom_presets">هیچ پیش‌تنظیم سفارشی یافت نشد</string>
 
-    <!-- Hardcoded strings -->
+    
     <string name="found_in_settings_content">موجود در تنظیمات &gt; محتوا</string>
     <string name="plays">بار پخش</string>
     <string name="casting_to">در حال پخش روی %s</string>
@@ -551,13 +551,13 @@
     <string name="error_playing">خطا در پخش آهنگ</string>
     <string name="failed_to_parse_proxy">خطا در پردازش آدرس پروکسی.</string>
 
-    <!-- Playback errors -->
+    
     <string name="error_playback_failed">خطا در پخش</string>
     <string name="error_copied">اطلاعات خطا در حافظه کپی شد</string>
     <string name="copy_error">کپی خطا</string>
     <string name="error_copy_hint">اطلاعات خطا را برای کمک به توسعه‌دهندگان جهت عیب‌یابی کپی کنید</string>
 
-    <!-- Widget strings -->
+    
     <string name="album_art">کاور آلبوم</string>
     <string name="no_song_playing">آهنگی در حال پخش نیست</string>
     <string name="tap_to_open">برای باز کردن Ryno Music ضربه بزنید</string>
@@ -573,21 +573,21 @@
     <string name="widget_music_player">پلیر موسیقی</string>
     <string name="widget_turntable">گرامافون (چرخان)</string>
 
-    <!-- Player Client Settings -->
+    
     <string name="player_client">کلاینت پخش‌کننده</string>
     <string name="player_client_android_vr">Android VR</string>
     <string name="player_client_android_vr_desc">سریع‌ترین گزینه. دریافت مستقیم آدرس استریم بدون رمزگشایی امضا. به اکثر کاربران توصیه می‌شود.</string>
     <string name="player_client_web_remix">Web Remix</string>
     <string name="player_client_web_remix_desc">کندتر اما با پشتیبانی از فرمت‌های پرمیوم. از رمزگشایی امضای جاوا اسکریپت استفاده می‌کند که حدود ۵ تا ۱۰ ثانیه به زمان شروع پخش اضافه می‌کند.</string>
 
-    <!-- Decryption Library Settings -->
+    
     <string name="decryption_library">کتابخانه رمزگشایی</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (رسمی)</string>
     <string name="decryption_library_newpipe_desc">کتابخانه رسمی تیم NewPipe. هماهنگ‌ترین گزینه با آخرین تغییرات یوتیوب. به عنوان پیش‌فرض توصیه می‌شود. در صورت بروز خطا، به طور خودکار به PipePipe API سوئیچ می‌کند.</string>
     <string name="decryption_library_pipepipe_api">PipePipe API</string>
     <string name="decryption_library_pipepipe_api_desc">رمزگشایی مبتنی بر API با استفاده از MetroExtractor. سریع‌تر است اما به API خارجی وابسته است. در صورت بروز خطا به صورت خودکار به NewPipe برمی‌گردد.</string>
 
-    <!-- Listen Together -->
+    
     <string name="together">هم‌پخش</string>
     <string name="listen_together">پخش همزمان با دوستان</string>
     <string name="listen_together_desc">گوش دادن به موسیقی به همراه دوستان به صورت آنی (Real-time)</string>
@@ -682,7 +682,7 @@
     <string name="unblock">رفع مسدودیت</string>
     <string name="user_blocked_by_host">کاربر توسط میزبان مسدود شد</string>
 
-    <!-- AI Lyrics Translation -->
+    
     <string name="ai_lyrics_translation">ترجمه هوش مصنوعی متن آهنگ</string>
     <string name="ai_translating_lyrics">در حال ترجمه متن آهنگ...</string>
     <string name="ai_lyrics_translated">متن آهنگ ترجمه شد</string>
@@ -722,7 +722,7 @@
     <string name="ai_deepl_formality_more">رسمی‌تر</string>
     <string name="ai_deepl_formality_less">عاميانه‌تر / دوستانه‌تر</string>
 
-    <!-- Crash Handler -->
+    
     <string name="crash_title">برنامه متوقف شد</string>
     <string name="crash_description">یک خطای غیرمنتظره رخ داده است. لطفاً گزارش خطا را به اشتراک بگذارید تا به ما در رفع مشکل کمک کنید.</string>
     <string name="crash_share_logs">اشتراک‌گذاری لاگ‌ها</string>
@@ -732,7 +732,7 @@
     <string name="crash_close">بستن</string>
     <string name="crash_no_log">هیچ لاگی از خرابی برنامه در دسترس نیست</string>
 
-    <!-- Theme Palette Names -->
+    
     <string name="palette_dynamic">پویا (Dynamic)</string>
     <string name="palette_crimson">قرمز ارغوانی (Crimson)</string>
     <string name="palette_rose">رز (Rose)</string>
@@ -754,7 +754,7 @@
     <string name="palette_grey">خاکستری (Grey)</string>
     <string name="palette_blue_grey">خاکستری آبی (Blue Grey)</string>
 
-    <!-- Theme Content Descriptions -->
+    
     <string name="cd_back">بازگشت</string>
     <string name="cd_pure_black_mode">حالت مشکی مطلق</string>
     <string name="cd_light_mode">حالت روشن</string>
@@ -765,7 +765,7 @@
     <string name="enable_high_refresh_rate">فعال‌سازی نرخ نوسازی بالا</string>
     <string name="enable_high_refresh_rate_desc">اجبار صفحه نمایش به اجرا در بالاترین نرخ نوسازی پشتیبانی‌شده (مانند ۱۲۰ هرتز)</string>
 
-    <!-- Music Recognition -->
+    
     <string name="recognition">تشخیص موسیقی</string>
     <string name="recognize_music">تشخیص آهنگ</string>
     <string name="tap_to_recognize">برای تشخیص ضربه بزنید</string>
@@ -783,7 +783,7 @@
     <string name="play_on_app">پخش در Ryno Music</string>
     <string name="recognized_track">آهنگ شناسایی شده</string>
 
-    <!-- CSV Import Strings -->
+    
     <string name="map_csv_columns">انطباق ستون‌های CSV</string>
     <string name="first_row_is_header">ردیف اول سربرگ (Header) است</string>
     <string name="artist_name_column">ستون نام هنرمند</string>
@@ -796,7 +796,7 @@
     <string name="csv_import_failed">خطا در وارد کردن فایل CSV</string>
     <string name="csv_preview_failed">خطا در پیش‌نمایش فایل CSV</string>
 
-    <!-- Discord Integration Redesign -->
+    
     <string name="discord_integration_settings">اتصال به دیسکورد</string>
     <string name="discord_status">وضعیت</string>
     <string name="discord_status_online">آنلاین (Online)</string>
@@ -832,7 +832,7 @@
     <string name="randomize_home_order">تصادفی‌سازی ترتیب صفحه اصلی</string>
     <string name="randomize_home_order_desc">تغییر ترتیب بخش‌های صفحه اصلی به صورت تصادفی بر اساس اولویت‌های وزن‌دهی‌شده</string>
 
-    <!-- Daily Discover -->
+    
     <string name="daily_discover_sounds_like">شبیه به %1$s</string>
     <string name="your_daily_discover">کشف روزانه شما</string>
     <string name="daily_discover_because_you_listen_to">چون به %1$s گوش می‌دهید</string>
@@ -845,9 +845,9 @@
     <string name="monthly_listeners">ماهانه</string>
     <string name="unlock_queue">باز کردن قفل صف</string>
     <string name="lock_queue">قفل کردن صف</string>
-<!--    //Members-->
 
-    <!-- ShowMediaInfo -->
+
+    
     <string name="song_info">اطلاعات آهنگ</string>
     <string name="song_info_title_label">عنوان</string>
     <string name="song_info_format_label">فرمت</string>
@@ -858,7 +858,7 @@
     <string name="song_info_likes_count">%s لایک</string>
     <string name="song_info_no_description">توضیحاتی در دسترس نیست</string>
 
-<!--    changelog-->
+
     <string name="error_loading_changelog">خطا در بارگذاری لیست تغییرات</string>
     <string name="no_old_releases_with_changelog">هیچ نسخه قدیمی با لیست تغییرات یافت نشد</string>
     <string name="failed_to_fetch_changelog">خطا در دریافت لیست تغییرات</string>
@@ -872,7 +872,7 @@
     <string name="namespace">فضای نام (Namespace)</string>
     <string name="telegram_channel">تلگرام</string>
 
-    <!-- Onboarding -->
+    
     <string name="welcome_to">خوش آمدید به</string>
     <string name="welcome_preparing_subtitle">بیایید همه‌چیز را برای شما آماده کنیم.</string>
     <string name="get_started">شروع کنید</string>
@@ -931,7 +931,7 @@
     <string name="manual_delete_hint_title">پاک‌سازی دستی</string>
     <string name="manual_delete_hint_desc">می‌توانید به صورت دستی نیز حذف کنید. پاک کردن فایل‌های apk قدیمی به عملکرد بهتر به‌روزرسان کمک می‌کند.</string>
 
-    <!-- Playback Log -->
+    
     <string name="logs_heading">لاگ‌ها</string>
     <string name="playback_logs">لاگ‌های پخش</string>
     <string name="playback_logs_desc">مشاهده کیفیت استریم به صورت آنی و رویدادهای کاهش تداخل ربات</string>
@@ -968,7 +968,7 @@
     <string name="local_songs_no_matches_title">آهنگ محلی مطابقی یافت نشد</string>
     <string name="local_songs_empty_desc">تنظیمات را از نوار بالایی باز کرده و یک اسکن دستگاه اجرا کنید تا فایل‌های صوتی آفلاین در این دستگاه پیدا شوند.</string>
     <string name="local_songs_no_matches_desc">نام آهنگ، هنرمند یا آلبوم دیگری را امتحان کنید.</string>
-    <!-- Music Recognizer Widget strings -->
+    
     <string name="widget_recognizer_name">تشخیص‌دهنده موسیقی</string>
     <string name="widget_recognizer_description">آهنگ‌های در حال پخش اطراف خود را مستقیماً از صفحه اصلی شناسایی کنید</string>
     <string name="widget_recognizer_tap_to_search">برای شناسایی آهنگ ضربه بزنید</string>
@@ -991,4 +991,5 @@
     <string name="download_quality_title">کیفیت دانلود</string>
     <string name="enable_lossless_audio">فعال‌سازی صدای بدون افت کیفیت (Lossless)</string>
     <string name="lossless_audio_warning">صدا با کیفیت عالی (Lossless) نیازمند اینترنت پرسرعت است. این کار ممکن است داده و باتری بیشتری مصرف کند. ادامه می‌دهید؟</string>
-</resources>
+<string name="ai_provider_aimlapi_help">به aimlapi.com/app/keys مراجعه کنید</string>
+    </resources>

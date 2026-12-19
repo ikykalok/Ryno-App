@@ -26,6 +26,7 @@ import com.music.innertube.models.YouTubeClient
 import com.music.innertube.models.YouTubeClient.Companion.WEB
 import com.music.innertube.models.YouTubeClient.Companion.WEB_REMIX
 import com.music.innertube.models.YouTubeLocale
+import com.music.innertube.models.body.BrowseBody
 import com.music.innertube.models.comment.CommentResponse
 import com.music.innertube.models.comment.CommentThreadRenderer
 import com.music.innertube.models.extractCountText
@@ -66,6 +67,7 @@ import com.music.innertube.pages.PlaylistPage
 import com.music.innertube.pages.PodcastPage
 import com.music.innertube.pages.RelatedPage
 import com.music.innertube.pages.SearchPage
+import com.music.innertube.pages.SearchRanking
 import com.music.innertube.pages.SearchResult
 import com.music.innertube.pages.SearchSuggestionPage
 import com.music.innertube.pages.SearchSummary
@@ -73,7 +75,6 @@ import com.music.innertube.pages.SearchSummaryPage
 import io.ktor.client.call.body
 import io.ktor.client.statement.bodyAsText
 import java.net.Proxy
-import java.text.Normalizer
 import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -190,42 +191,29 @@ object YouTube {
         ?.contents
         .orEmpty()
 
-    val shelfSummaries = contents.mapNotNull { it ->
-      if (it.musicCardShelfRenderer != null) {
-        SearchSummary(
-          title =
-            it.musicCardShelfRenderer.header
-              ?.musicCardShelfHeaderBasicRenderer
-              ?.title
-              ?.runs
-              ?.firstOrNull()
-              ?.text ?: YouTubeConstants.DEFAULT_TOP_RESULT,
-          items =
-            listOfNotNull(SearchSummaryPage.fromMusicCardShelfRenderer(it.musicCardShelfRenderer))
-              .plus(
-                it.musicCardShelfRenderer.contents
-                  ?.mapNotNull { it.musicResponsiveListItemRenderer }
-                  ?.mapNotNull(SearchSummaryPage.Companion::fromMusicResponsiveListItemRenderer)
-                  .orEmpty()
-              )
-              .distinctBy { it.id }
-              .ifEmpty { null } ?: return@mapNotNull null,
-        )
-      } else if (it.musicShelfRenderer != null) {
-        SearchSummary(
-          title =
-            it.musicShelfRenderer.title?.runs?.firstOrNull()?.text
-              ?: YouTubeConstants.DEFAULT_OTHER_RESULTS,
-          items =
-            it.musicShelfRenderer.contents
-              ?.getItems()
-              ?.mapNotNull { SearchSummaryPage.fromMusicResponsiveListItemRenderer(it) }
-              ?.distinctBy { it.id }
-              ?.ifEmpty { null } ?: return@mapNotNull null,
-        )
-      } else {
-        null
-      }
+    // The card on top is not a section of its own: what it holds leads the ranked list.
+    val cardItems =
+      contents
+        .mapNotNull { it.musicCardShelfRenderer }
+        .flatMap { card ->
+          listOfNotNull(SearchSummaryPage.fromMusicCardShelfRenderer(card)) +
+            card.contents
+              ?.mapNotNull { it.musicResponsiveListItemRenderer }
+              ?.mapNotNull(SearchSummaryPage.Companion::fromMusicResponsiveListItemRenderer)
+              .orEmpty()
+        }
+
+    val shelfSummaries = contents.mapNotNull { content ->
+      val shelf = content.musicShelfRenderer ?: return@mapNotNull null
+      SearchSummary(
+        title = shelf.title?.runs?.firstOrNull()?.text ?: YouTubeConstants.DEFAULT_OTHER_RESULTS,
+        items =
+          shelf.contents
+            ?.getItems()
+            ?.mapNotNull { SearchSummaryPage.fromMusicResponsiveListItemRenderer(it) }
+            ?.distinctBy { it.id }
+            ?.ifEmpty { null } ?: return@mapNotNull null,
+      )
     }
 
     val flatItems =
@@ -235,44 +223,30 @@ object YouTube {
         .mapNotNull { it.musicResponsiveListItemRenderer }
         .mapNotNull { SearchSummaryPage.fromMusicResponsiveListItemRenderer(it) }
 
-    val groupedSummaries = mutableListOf<SearchSummary>()
+    val inOrder = (cardItems + shelfSummaries.flatMap { it.items } + flatItems).distinctBy { it.id }
+    val ranked = SearchRanking.bestFirst(query, tracksBeforeVideos(inOrder))
 
-    val flatSongs = flatItems.filterIsInstance<SongItem>().filter { !it.isVideoSong }
-    if (flatSongs.isNotEmpty()) {
-      groupedSummaries.add(SearchSummary(title = "Songs", items = flatSongs))
-    }
+    // By kind, the kind the search is about first: looking for a playlist, its section is not the
+    // last one. A shelf YouTube gives no name is not a section either.
+    val namedShelves = shelfSummaries.filter { it.title != YouTubeConstants.DEFAULT_OTHER_RESULTS }
+    val shelved = namedShelves.flatMap { it.items }.map { it.id }.toSet()
+    val byKind =
+      ranked
+        .filter { it.id !in shelved }
+        .groupBy { item ->
+          when (item) {
+            is SongItem ->
+              if (item.isPodcastEpisode) "Episodes" else if (item.isVideoSong) "Videos" else "Songs"
+            is AlbumItem -> "Albums"
+            is ArtistItem -> "Artists"
+            is PlaylistItem -> "Playlists"
+          }
+        }
+        .map { (title, items) -> SearchSummary(title = title, items = items) }
 
-    val flatVideos =
-      flatItems.filterIsInstance<SongItem>().filter { it.isVideoSong && !it.isPodcastEpisode }
-    if (flatVideos.isNotEmpty()) {
-      groupedSummaries.add(SearchSummary(title = "Videos", items = flatVideos))
-    }
-
-    val flatEpisodes = flatItems.filterIsInstance<SongItem>().filter { it.isPodcastEpisode }
-    if (flatEpisodes.isNotEmpty()) {
-      groupedSummaries.add(SearchSummary(title = "Episodes", items = flatEpisodes))
-    }
-
-    val flatAlbums = flatItems.filterIsInstance<AlbumItem>()
-    if (flatAlbums.isNotEmpty()) {
-      groupedSummaries.add(SearchSummary(title = "Albums", items = flatAlbums))
-    }
-
-    val flatArtists = flatItems.filterIsInstance<ArtistItem>()
-    if (flatArtists.isNotEmpty()) {
-      groupedSummaries.add(SearchSummary(title = "Artists", items = flatArtists))
-    }
-
-    val flatPlaylists = flatItems.filterIsInstance<PlaylistItem>()
-    if (flatPlaylists.isNotEmpty()) {
-      groupedSummaries.add(SearchSummary(title = "Playlists", items = flatPlaylists))
-    }
-
-    val ranked = (shelfSummaries.flatMap { it.items } + flatItems).distinctBy { it.id }
-    SearchSummaryPage(summaries = withTrackOnTop(shelfSummaries, ranked) + groupedSummaries)
+    SearchSummaryPage(summaries = namedShelves + byKind, ranked = ranked)
       .filterBlockedArtists()
       .filterDislikedSongs()
-      .copy(ranked = tracksBeforeVideos(ranked).filterBlockedArtists().filterDislikedSongs())
   }
 
   /** The album track of the same song as [video] and by the same artist, if there is one. */
@@ -286,12 +260,7 @@ object YouTube {
     }
   }
 
-  private fun comparableText(text: String): String =
-    Normalizer.normalize(text, Normalizer.Form.NFD)
-      .replace(Regex("\\p{M}+"), "")
-      .lowercase()
-      .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
-      .trim()
+  private fun comparableText(text: String): String = SearchRanking.comparable(text)
 
   /** YouTube often ranks a song's video first: its album track, when there is one, comes first. */
   private fun tracksBeforeVideos(items: List<YTItem>): List<YTItem> {
@@ -312,25 +281,13 @@ object YouTube {
     return ordered
   }
 
-  /** The same for the top result the app shows, which holds only what the card lists. */
-  private fun withTrackOnTop(
-    shelves: List<SearchSummary>,
-    ranked: List<YTItem>,
-  ): List<SearchSummary> {
-    val top = shelves.firstOrNull() ?: return shelves
-    val first = top.items.firstOrNull() as? SongItem ?: return shelves
-    if (!first.isVideoSong || first.isPodcastEpisode) return shelves
-    val track = trackOf(first, ranked) ?: return shelves
-    return listOf(top.copy(items = (listOf(track) + top.items).distinctBy { it.id })) +
-      shelves.drop(1)
-  }
-
   suspend fun search(
     query: String,
     filter: SearchFilter,
     setLogin: Boolean? = null,
   ): Result<SearchResult> = runCatching {
-    val response = innerTube.search(WEB_REMIX, query, filter.value, setLogin = setLogin).body<SearchResponse>()
+    val response =
+      innerTube.search(WEB_REMIX, query, filter.value, setLogin = setLogin).body<SearchResponse>()
     val musicShelfRenderer =
       response.contents
         ?.tabbedSearchResultsRenderer
@@ -1385,54 +1342,7 @@ object YouTube {
   suspend fun browse(browseId: String, params: String?): Result<BrowseResult> = runCatching {
     val response =
       innerTube.browse(WEB_REMIX, browseId = browseId, params = params).body<BrowseResponse>()
-    BrowseResult(
-      title = response.header?.musicHeaderRenderer?.title?.runs?.firstOrNull()?.text,
-      items =
-        response.contents
-          ?.singleColumnBrowseResultsRenderer
-          ?.tabs
-          ?.firstOrNull()
-          ?.tabRenderer
-          ?.content
-          ?.sectionListRenderer
-          ?.contents
-          ?.mapNotNull { content ->
-            when {
-              content.gridRenderer != null -> {
-                BrowseResult.Item(
-                  title =
-                    content.gridRenderer.header
-                      ?.gridHeaderRenderer
-                      ?.title
-                      ?.runs
-                      ?.firstOrNull()
-                      ?.text,
-                  items =
-                    content.gridRenderer.items
-                      .mapNotNull(GridRenderer.Item::musicTwoRowItemRenderer)
-                      .mapNotNull(RelatedPage.Companion::fromMusicTwoRowItemRenderer),
-                )
-              }
-              content.musicCarouselShelfRenderer != null -> {
-                BrowseResult.Item(
-                  title =
-                    content.musicCarouselShelfRenderer.header
-                      ?.musicCarouselShelfBasicHeaderRenderer
-                      ?.title
-                      ?.runs
-                      ?.firstOrNull()
-                      ?.text,
-                  items =
-                    content.musicCarouselShelfRenderer.contents
-                      .mapNotNull(MusicCarouselShelfRenderer.Content::musicTwoRowItemRenderer)
-                      .mapNotNull(RelatedPage.Companion::fromMusicTwoRowItemRenderer),
-                )
-              }
-              else -> null
-            }
-          }
-          .orEmpty(),
-    )
+    BrowseResult.fromBrowseResponse(response)
   }
 
   suspend fun library(browseId: String, tabIndex: Int = 0): Result<LibraryPage> {
@@ -1451,17 +1361,17 @@ object YouTube {
         println("[UPLOAD_DEBUG] Raw response.contents: ${response.contents}")
         tabs?.forEachIndexed { idx, tab ->
           println(
-            "[UPLOAD_DEBUG] Tab $idx: tabRenderer.content null? ${tab.tabRenderer.content == null}"
+            "[UPLOAD_DEBUG] Tab $idx: tabRenderer.content null? ${tab.tabRenderer.content == null}",
           )
           println(
-            "[UPLOAD_DEBUG] Tab $idx: sectionListRenderer null? ${tab.tabRenderer.content?.sectionListRenderer == null}"
+            "[UPLOAD_DEBUG] Tab $idx: sectionListRenderer null? ${tab.tabRenderer.content?.sectionListRenderer == null}",
           )
           println(
-            "[UPLOAD_DEBUG] Tab $idx: sectionListRenderer.contents size: ${tab.tabRenderer.content?.sectionListRenderer?.contents?.size ?: 0}"
+            "[UPLOAD_DEBUG] Tab $idx: sectionListRenderer.contents size: ${tab.tabRenderer.content?.sectionListRenderer?.contents?.size ?: 0}",
           )
           tab.tabRenderer.content?.sectionListRenderer?.contents?.forEachIndexed { cIdx, content ->
             println(
-              "[UPLOAD_DEBUG] Tab $idx Content $cIdx: gridRenderer=${content.gridRenderer != null}, musicShelfRenderer=${content.musicShelfRenderer != null}"
+              "[UPLOAD_DEBUG] Tab $idx Content $cIdx: gridRenderer=${content.gridRenderer != null}, musicShelfRenderer=${content.musicShelfRenderer != null}",
             )
           }
         }
@@ -1505,17 +1415,17 @@ object YouTube {
 
           listItemRenderers.forEachIndexed { index, renderer ->
             println(
-              "[UPLOAD_DEBUG] Item $index: isSong=${renderer.isSong}, isArtist=${renderer.isArtist}, isAlbum=${renderer.isAlbum}, isPlaylist=${renderer.isPlaylist}"
+              "[UPLOAD_DEBUG] Item $index: isSong=${renderer.isSong}, isArtist=${renderer.isArtist}, isAlbum=${renderer.isAlbum}, isPlaylist=${renderer.isPlaylist}",
             )
             println("[UPLOAD_DEBUG] Item $index: playlistItemData=${renderer.playlistItemData}")
             println("[UPLOAD_DEBUG] Item $index: flexColumns count=${renderer.flexColumns.size}")
             renderer.flexColumns.forEachIndexed { colIdx, col ->
               println(
-                "[UPLOAD_DEBUG] Item $index flexColumn $colIdx: ${col.musicResponsiveListItemFlexColumnRenderer.text?.runs?.map { it.text }}"
+                "[UPLOAD_DEBUG] Item $index flexColumn $colIdx: ${col.musicResponsiveListItemFlexColumnRenderer.text?.runs?.map { it.text }}",
               )
             }
             println(
-              "[UPLOAD_DEBUG] Item $index: thumbnail=${renderer.thumbnail?.musicThumbnailRenderer?.thumbnail}"
+              "[UPLOAD_DEBUG] Item $index: thumbnail=${renderer.thumbnail?.musicThumbnailRenderer?.thumbnail}",
             )
           }
 
@@ -1523,7 +1433,7 @@ object YouTube {
             val result = LibraryPage.fromMusicResponsiveListItemRenderer(renderer)
             if (result == null) {
               println(
-                "[UPLOAD_DEBUG] Failed to parse renderer: videoId=${renderer.playlistItemData?.videoId}"
+                "[UPLOAD_DEBUG] Failed to parse renderer: videoId=${renderer.playlistItemData?.videoId}",
               )
             }
             result
@@ -1531,7 +1441,7 @@ object YouTube {
           println("[UPLOAD_DEBUG] Successfully parsed items: ${parsedItems.size}")
           parsedItems.filterIsInstance<SongItem>().forEach { song ->
             println(
-              "[UPLOAD_DEBUG] Parsed song: id=${song.id}, title=${song.title}, artists=${song.artists.map { it.name }}"
+              "[UPLOAD_DEBUG] Parsed song: id=${song.id}, title=${song.title}, artists=${song.artists.map { it.name }}",
             )
           }
           LibraryPage(
@@ -1543,7 +1453,7 @@ object YouTube {
     }
       .onFailure { e ->
         println(
-          "[UPLOAD_DEBUG] library() EXCEPTION for browseId=$browseId: ${e::class.simpleName}: ${e.message}"
+          "[UPLOAD_DEBUG] library() EXCEPTION for browseId=$browseId: ${e::class.simpleName}: ${e.message}",
         )
         e.printStackTrace()
       }
@@ -1629,204 +1539,27 @@ object YouTube {
     LibraryPage(items = items, continuation = null)
   }
 
-  suspend fun getChartsPage(continuation: String? = null): Result<ChartsPage> = runCatching {
+  /**
+   * YouTube Music charts. [country] is an ISO code such as "IT", or [ChartsPage.WORLDWIDE]; null
+   * lets YouTube pick from the request locale.
+   */
+  suspend fun getChartsPage(
+    country: String? = null,
+    continuation: String? = null,
+  ): Result<ChartsPage> = runCatching {
     val response =
       innerTube
         .browse(
           client = WEB_REMIX,
           browseId = "FEmusic_charts",
-          params = "ggMGCgQIgAQ%3D",
           continuation = continuation,
+          formData =
+            country
+              ?.takeIf { continuation == null && it.isNotBlank() }
+              ?.let { BrowseBody.FormData(listOf(it.uppercase())) },
         )
         .body<BrowseResponse>()
-
-    val sections = mutableListOf<ChartsPage.ChartSection>()
-
-    response.contents
-      ?.singleColumnBrowseResultsRenderer
-      ?.tabs
-      ?.firstOrNull()
-      ?.tabRenderer
-      ?.content
-      ?.sectionListRenderer
-      ?.contents
-      ?.forEach { content ->
-        content.musicCarouselShelfRenderer?.let { renderer ->
-          val title =
-            renderer.header?.musicCarouselShelfBasicHeaderRenderer?.title?.runs?.firstOrNull()?.text
-              ?: return@forEach
-
-          val items =
-            renderer.contents
-              .mapNotNull { item ->
-                when {
-                  item.musicResponsiveListItemRenderer != null ->
-                    convertToChartItem(item.musicResponsiveListItemRenderer)
-                  item.musicTwoRowItemRenderer != null ->
-                    convertMusicTwoRowItem(item.musicTwoRowItemRenderer)
-                  else -> null
-                }
-              }
-              .filterNotNull()
-
-          if (items.isNotEmpty()) {
-            sections.add(
-              ChartsPage.ChartSection(
-                title = title,
-                items = items,
-                chartType = determineChartType(title),
-              )
-            )
-          }
-        }
-
-        content.gridRenderer?.let { renderer ->
-          val title =
-            renderer.header?.gridHeaderRenderer?.title?.runs?.firstOrNull()?.text ?: return@let
-
-          val items =
-            renderer.items
-              .mapNotNull { item ->
-                item.musicTwoRowItemRenderer?.let { renderer -> convertMusicTwoRowItem(renderer) }
-              }
-              .filterNotNull()
-
-          if (items.isNotEmpty()) {
-            sections.add(
-              ChartsPage.ChartSection(
-                title = title,
-                items = items,
-                chartType = ChartsPage.ChartType.NEW_RELEASES,
-              )
-            )
-          }
-        }
-      }
-
-    ChartsPage(
-      sections = sections,
-      continuation =
-        response.continuationContents?.sectionListContinuation?.continuations?.getContinuation(),
-    )
-  }
-
-  private fun determineChartType(title: String): ChartsPage.ChartType {
-    return when {
-      title.contains("Trending", ignoreCase = true) -> ChartsPage.ChartType.TRENDING
-      title.contains("Top", ignoreCase = true) -> ChartsPage.ChartType.TOP
-      else -> ChartsPage.ChartType.GENRE
-    }
-  }
-
-  private fun convertToChartItem(renderer: MusicResponsiveListItemRenderer): YTItem? {
-    return try {
-      when {
-        renderer.flexColumns.size >= 3 && renderer.playlistItemData?.videoId != null -> {
-          val firstColumn =
-            renderer.flexColumns.getOrNull(0)?.musicResponsiveListItemFlexColumnRenderer?.text
-              ?: return null
-
-          val secondColumn =
-            renderer.flexColumns.getOrNull(1)?.musicResponsiveListItemFlexColumnRenderer?.text
-              ?: return null
-
-          val titleRun = firstColumn.runs?.firstOrNull() ?: return null
-          val title = titleRun.text.takeIf { it.isNotBlank() }?.let(ApiText::clean) ?: return null
-
-          val artists =
-            secondColumn.runs?.mapNotNull { run ->
-              run.text
-                .takeIf { it.isNotBlank() }
-                ?.let { name ->
-                  Artist(
-                    name = ApiText.clean(name),
-                    id = run.navigationEndpoint?.browseEndpoint?.browseId,
-                  )
-                }
-            } ?: emptyList()
-
-          val thirdColumn =
-            renderer.flexColumns.getOrNull(2)?.musicResponsiveListItemFlexColumnRenderer?.text
-
-          SongItem(
-            id = renderer.playlistItemData.videoId,
-            title = title,
-            artists = artists,
-            thumbnail =
-              renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
-            musicVideoType = renderer.musicVideoType,
-            explicit =
-              renderer.badges?.any {
-                it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-              } == true,
-            chartPosition = thirdColumn?.runs?.firstOrNull()?.text?.toIntOrNull(),
-            chartChange = thirdColumn?.runs?.getOrNull(1)?.text,
-          )
-        }
-        else -> null
-      }
-    } catch (e: Exception) {
-      println("Error converting chart item: ${e.message}\n${Json.encodeToString(renderer)}")
-      null
-    }
-  }
-
-  private fun convertMusicTwoRowItem(renderer: MusicTwoRowItemRenderer): YTItem? {
-    return try {
-      when {
-        renderer.isSong -> {
-          val subtitle = renderer.subtitle?.runs ?: return null
-          SongItem(
-            id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
-            title = renderer.title.runs?.firstOrNull()?.text?.let(ApiText::clean) ?: return null,
-            artists =
-              subtitle.mapNotNull {
-                it.navigationEndpoint?.browseEndpoint?.browseId?.let { id ->
-                  Artist(name = ApiText.clean(it.text), id = id)
-                }
-              },
-            thumbnail =
-              renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
-            musicVideoType = renderer.musicVideoType,
-            explicit =
-              renderer.subtitleBadges?.any {
-                it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-              } == true,
-          )
-        }
-        renderer.isAlbum -> {
-          AlbumItem(
-            browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
-            playlistId =
-              renderer.thumbnailOverlay
-                ?.musicItemThumbnailOverlayRenderer
-                ?.content
-                ?.musicPlayButtonRenderer
-                ?.playNavigationEndpoint
-                ?.watchPlaylistEndpoint
-                ?.playlistId ?: return null,
-            title = renderer.title.runs?.firstOrNull()?.text?.let(ApiText::clean) ?: return null,
-            artists =
-              renderer.subtitle?.runs?.oddElements()?.drop(1)?.mapNotNull {
-                it.navigationEndpoint?.browseEndpoint?.browseId?.let { id ->
-                  Artist(name = ApiText.clean(it.text), id = id)
-                }
-              },
-            year = renderer.subtitle?.runs?.lastOrNull()?.text?.toIntOrNull(),
-            thumbnail =
-              renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
-            explicit =
-              renderer.subtitleBadges?.any {
-                it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"
-              } == true,
-          )
-        }
-        else -> null
-      }
-    } catch (e: Exception) {
-      println("Error converting two row item: ${e.message}\n${Json.encodeToString(renderer)}")
-      null
-    }
+    ChartsPage.fromBrowseResponse(response)
   }
 
   suspend fun musicHistory() = runCatching {
@@ -1849,7 +1582,7 @@ object YouTube {
             it.musicShelfRenderer?.let { musicShelfRenderer ->
               HistoryPage.fromMusicShelfRenderer(musicShelfRenderer)
             }
-          }
+          },
     )
   }
 
@@ -2335,10 +2068,10 @@ object YouTube {
       sectionContent.musicCarouselShelfRenderer?.contents?.forEach { content ->
         val item =
           content.musicResponsiveListItemRenderer?.let(
-            RelatedPage.Companion::fromMusicResponsiveListItemRenderer
+            RelatedPage.Companion::fromMusicResponsiveListItemRenderer,
           )
             ?: content.musicTwoRowItemRenderer?.let(
-              RelatedPage.Companion::fromMusicTwoRowItemRenderer
+              RelatedPage.Companion::fromMusicTwoRowItemRenderer,
             )
         if (item != null) {
           addItem(item, content.musicResponsiveListItemRenderer)
@@ -2349,7 +2082,7 @@ object YouTube {
       sectionContent.musicShelfRenderer?.contents?.forEach { content ->
         val item =
           content.musicResponsiveListItemRenderer?.let(
-            RelatedPage.Companion::fromMusicResponsiveListItemRenderer
+            RelatedPage.Companion::fromMusicResponsiveListItemRenderer,
           )
         if (item != null) {
           addItem(item, content.musicResponsiveListItemRenderer)
@@ -2360,7 +2093,7 @@ object YouTube {
       sectionContent.itemSectionRenderer?.contents?.forEach { content ->
         val item =
           content.musicResponsiveListItemRenderer?.let(
-            RelatedPage.Companion::fromMusicResponsiveListItemRenderer
+            RelatedPage.Companion::fromMusicResponsiveListItemRenderer,
           )
         if (item != null) {
           addItem(item, content.musicResponsiveListItemRenderer)
@@ -2545,7 +2278,7 @@ object YouTube {
             formats =
               tempRes.streamingData.formats?.map { format ->
                 format.copy(
-                  url = streamsList.find { it.first == format.itag }?.second ?: format.url
+                  url = streamsList.find { it.first == format.itag }?.second ?: format.url,
                 )
               },
             adaptiveFormats =
@@ -2553,10 +2286,10 @@ object YouTube {
                 adaptiveFormat.copy(
                   url =
                     streamsList.find { it.first == adaptiveFormat.itag }?.second
-                      ?: adaptiveFormat.url
+                      ?: adaptiveFormat.url,
                 )
               },
-          )
+          ),
       )
 
     val urlList =
@@ -2630,7 +2363,7 @@ object YouTube {
     }
 
   suspend fun commentContinuation(
-    continuationToken: String
+    continuationToken: String,
   ): Result<Pair<List<CommentThreadRenderer>, String?>> = runCatching {
     val response =
       innerTube
@@ -2694,8 +2427,8 @@ object YouTube {
                           com.music.innertube.models.Run(
                             text = ApiText.clean(payload.author?.displayName ?: "Unknown"),
                             navigationEndpoint = null,
-                          )
-                        )
+                          ),
+                        ),
                     ),
                   authorThumbnail =
                     com.music.innertube.models.Thumbnails(
@@ -2705,8 +2438,8 @@ object YouTube {
                             url = payload.author?.avatarThumbnailUrl ?: "",
                             width = 0,
                             height = 0,
-                          )
-                        )
+                          ),
+                        ),
                     ),
                   contentText =
                     com.music.innertube.models.Runs(
@@ -2715,8 +2448,8 @@ object YouTube {
                           com.music.innertube.models.Run(
                             text = ApiText.clean(payload.properties?.content?.content ?: ""),
                             navigationEndpoint = null,
-                          )
-                        )
+                          ),
+                        ),
                     ),
                   publishedTimeText =
                     com.music.innertube.models.Runs(
@@ -2725,8 +2458,8 @@ object YouTube {
                           com.music.innertube.models.Run(
                             text = payload.properties?.publishedTime ?: "",
                             navigationEndpoint = null,
-                          )
-                        )
+                          ),
+                        ),
                     ),
                   commentId = commentId,
                   voteCount =
@@ -2736,8 +2469,8 @@ object YouTube {
                           com.music.innertube.models.Run(
                             text = likeCount,
                             navigationEndpoint = null,
-                          )
-                        )
+                          ),
+                        ),
                     ),
                   voteStatus =
                     when (toolbarState?.likeState) {
@@ -2746,7 +2479,7 @@ object YouTube {
                       else -> "INDIFFERENT"
                     },
                   replyCount = replyCount.toIntOrNull() ?: 0,
-                )
+                ),
             ),
           replies = legacyMatch?.replies,
         )
@@ -2800,7 +2533,7 @@ object YouTube {
   }
 
   suspend fun commentReplies(
-    replyToken: String
+    replyToken: String,
   ): Result<Pair<List<com.music.innertube.models.comment.CommentRenderer>, String?>> = runCatching {
     val response =
       innerTube
@@ -2847,8 +2580,8 @@ object YouTube {
                   com.music.innertube.models.Run(
                     text = ApiText.clean(payload.author?.displayName ?: "Unknown"),
                     navigationEndpoint = null,
-                  )
-                )
+                  ),
+                ),
             ),
           authorThumbnail =
             com.music.innertube.models.Thumbnails(
@@ -2858,8 +2591,8 @@ object YouTube {
                     url = payload.author?.avatarThumbnailUrl ?: "",
                     width = 0,
                     height = 0,
-                  )
-                )
+                  ),
+                ),
             ),
           contentText =
             com.music.innertube.models.Runs(
@@ -2868,8 +2601,8 @@ object YouTube {
                   com.music.innertube.models.Run(
                     text = ApiText.clean(payload.properties?.content?.content ?: ""),
                     navigationEndpoint = null,
-                  )
-                )
+                  ),
+                ),
             ),
           publishedTimeText =
             com.music.innertube.models.Runs(
@@ -2878,14 +2611,14 @@ object YouTube {
                   com.music.innertube.models.Run(
                     text = payload.properties?.publishedTime ?: "",
                     navigationEndpoint = null,
-                  )
-                )
+                  ),
+                ),
             ),
           commentId = payload.properties?.commentId ?: "reply-${mutation.hashCode()}",
           voteCount =
             com.music.innertube.models.Runs(
               runs =
-                listOf(com.music.innertube.models.Run(text = likeCount, navigationEndpoint = null))
+                listOf(com.music.innertube.models.Run(text = likeCount, navigationEndpoint = null)),
             ),
           voteStatus =
             when (toolbarState?.likeState) {

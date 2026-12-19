@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.utils
 
+
+import echo.music.iad1tya.utils.*
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -28,7 +30,8 @@ enum class AppIconType(val value: Int) {
   AMBER_GLOW(25),
   COASTAL_SUN(26),
   SCARLET_GRACE(27),
-  RETRO_SHADES(28)
+  RETRO_SHADES(28),
+  GTA_6(29)
 }
 
 object IconUtils {
@@ -56,7 +59,8 @@ object IconUtils {
     AppIconType.AMBER_GLOW to "com.ikykalok.RynoMusic.MainActivityAmberGlow",
     AppIconType.COASTAL_SUN to "com.ikykalok.RynoMusic.MainActivityCoastalSun",
     AppIconType.SCARLET_GRACE to "com.ikykalok.RynoMusic.MainActivityScarletGrace",
-    AppIconType.RETRO_SHADES to "com.ikykalok.RynoMusic.MainActivityRetroShades"
+    AppIconType.RETRO_SHADES to "com.ikykalok.RynoMusic.MainActivityRetroShades",
+    AppIconType.GTA_6 to "com.ikykalok.RynoMusic.MainActivityGta6"
   )
 
   fun setIcon(context: Context, iconType: AppIconType) {

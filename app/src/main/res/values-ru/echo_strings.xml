@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="unknown_artist">Неизвестный исполнитель</string>
     <string name="back_button_desc">Назад</string>
@@ -646,4 +646,5 @@
     <string name="lyrics_romanize_hindi">Романизировать тексты на хинди</string>
     <string name="lyrics_romanize_punjabi">Романизировать тексты на панджаби</string>
     <string name="lyrics_romanize_as_main">Показывать романизированные тексты как основные</string>
-</resources>
+<string name="ai_provider_aimlapi_help">Перейдите на aimlapi.com/app/keys</string>
+    </resources>

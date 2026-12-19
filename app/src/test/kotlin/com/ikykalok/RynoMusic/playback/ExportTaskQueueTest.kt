@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.playback
 
+
+import echo.music.iad1tya.playback.*
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -19,7 +21,10 @@ class ExportTaskQueueTest {
     val release = CompletableDeferred<Unit>()
     val exported = mutableListOf<String>()
     val queue = ExportTaskQueue(this, { idleCalls++ }, StandardTestDispatcher(testScheduler))
-    queue.submit("first") { release.await(); exported.add("first") }
+    queue.submit("first") {
+      release.await()
+      exported.add("first")
+    }
     queue.submit("second") { exported.add("second") }
     runCurrent()
 

@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.utils
 
+
+import echo.music.iad1tya.utils.*
 import androidx.datastore.preferences.core.edit
 import com.music.innertube.YouTube
 import echo.music.iad1tya.constants.VisitorDataKey
@@ -7,9 +9,6 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import echo.music.iad1tya.utils.PlaybackLogLevel
-import echo.music.iad1tya.utils.PlaybackLogManager
-import echo.music.iad1tya.utils.dataStore
 
 object BotDetectionMitigator {
   private const val TAG = "BotDetectionMitigator"
@@ -57,7 +56,7 @@ object BotDetectionMitigator {
     PlaybackLogManager.log(
       PlaybackLogLevel.BOT,
       "Rotating guest session",
-      "Bypassing bot detection by refreshing visitorData (locale preserved)"
+      "Bypassing bot detection by refreshing visitorData (locale preserved)",
     )
 
     withContext(Dispatchers.IO) {

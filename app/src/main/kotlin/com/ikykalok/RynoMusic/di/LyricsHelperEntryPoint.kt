@@ -1,5 +1,7 @@
 package com.ikykalok.RynoMusic.di
 
+
+import echo.music.iad1tya.di.*
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent

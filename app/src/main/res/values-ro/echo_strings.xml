@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="explore">Explorează</string>
     <string name="local_history">Local</string>
@@ -636,4 +636,5 @@
     <string name="discord_activity_name_description">Nume personalizat pentru activitate (lasă gol pentru numele prestabilit)</string>
     <string name="discord_advanced_mode">Mod avansat</string>
     <string name="discord_advanced_mode_description">Afișează opțiuni adiționale de personalizare pentru Rich Presence</string>
-</resources>
+<string name="ai_provider_aimlapi_help">Vizitează aimlapi.com/app/keys</string>
+    </resources>
