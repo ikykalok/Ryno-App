@@ -28,7 +28,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.ikykalok.RynoMusic.ui.screens.wrapped.WrappedHistoryStore
 import com.ikykalok.RynoMusic.LocalDatabase
 import com.ikykalok.RynoMusic.LocalPlayerAwareWindowInsets
 import com.ikykalok.RynoMusic.R
@@ -83,7 +82,6 @@ fun PrivacySettings(
         TextButton(
           onClick = {
             showClearListenHistoryDialog = false
-            WrappedHistoryStore.clearAll(context)
             database.query { clearListenHistory() }
           },
         ) {

@@ -1,5 +1,6 @@
 package com.ikykalok.RynoMusic.ui.player
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -8,8 +9,10 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -505,6 +508,7 @@ fun Thumbnail(
   }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ThumbnailHeader(
   queueTitle: String?,
@@ -514,19 +518,13 @@ private fun ThumbnailHeader(
 ) {
   val listenTogetherManager = LocalListenTogetherManager.current
   val listenTogetherRoleState = listenTogetherManager?.role?.collectAsState(initial = RoomRole.NONE)
-  val isListenTogetherGuest by
-    listenTogetherManager?.guestPlaybackRestricted?.collectAsState(initial = false)
-      ?: remember { mutableStateOf(false) }
 
-  if (listenTogetherRoleState?.value != RoomRole.NONE) {
-    Box(
-      modifier =
-        modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 48.dp, bottom = 4.dp),
+  Box(modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      modifier = Modifier.align(Alignment.Center).padding(horizontal = 48.dp),
     ) {
-      Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.align(Alignment.Center).padding(horizontal = 48.dp),
-      ) {
+      if (listenTogetherRoleState?.value != RoomRole.NONE) {
         Text(
           text =
             if (listenTogetherRoleState?.value == RoomRole.HOST) "Hosting Listen Together"
@@ -534,10 +532,31 @@ private fun ThumbnailHeader(
           style = MaterialTheme.typography.titleMedium,
           color = textColor,
         )
+      } else {
+        Text(
+          text = stringResource(R.string.now_playing),
+          style = MaterialTheme.typography.titleMedium,
+          color = textColor,
+        )
+      }
+      val playingFrom = albumTitle ?: queueTitle
+      AnimatedContent(
+        targetState = playingFrom,
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        label = "NowPlayingAnimation",
+      ) { text ->
+        if (!text.isNullOrBlank()) {
+          Spacer(modifier = Modifier.height(4.dp))
+          Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            color = textColor.copy(alpha = 0.8f),
+            maxLines = 1,
+            modifier = Modifier.basicMarquee(),
+          )
+        }
       }
     }
-  } else {
-    Spacer(modifier = Modifier.height(48.dp))
   }
 }
 

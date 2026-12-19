@@ -957,12 +957,7 @@ class MainActivity : ComponentActivity() {
           rememberPreference(CollapseNavBarOnScrollKey, defaultValue = true)
         val floatingNavBarScrollConnection =
           rememberFloatingTabBarScrollConnection(scrollThreshold = 40.dp)
-        val isDefaultNavCollapsed =
-          collapseNavBarOnScroll &&
-            !useFloatingNavBar &&
-            !showRail &&
-            shouldShowNavigationBar &&
-            floatingNavBarScrollConnection.isInline
+        val isDefaultNavCollapsed = false
 
         val playerBottomSheetState =
           rememberBottomSheetState(
@@ -1743,7 +1738,7 @@ class MainActivity : ComponentActivity() {
               Modifier.fillMaxSize()
                 .nestedScroll(topAppBarScrollBehavior.nestedScrollConnection)
                 .then(
-                  if (!showRail && shouldShowNavigationBar) {
+                  if (useFloatingNavBar) {
                     Modifier.nestedScroll(floatingNavBarScrollConnection)
                   } else {
                     Modifier

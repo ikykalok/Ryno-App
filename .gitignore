@@ -39,6 +39,8 @@ RYNO_KEYSTORE_BACKUP*.txt
 
 # Reference source repositories (never commit)
 orignal app/
+Ryno-App-1.4.12/
+Echo-Music-1.4.6/
 Echo-music-1.4.11/
 Echo-music-1.4.12/
 Echo-Music-1.4.11/

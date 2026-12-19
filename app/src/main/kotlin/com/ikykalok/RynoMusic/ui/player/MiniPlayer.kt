@@ -454,31 +454,15 @@ private fun NewMiniPlayer(
     }
   val errorColor = if (isNothing) NothingRed else MaterialTheme.colorScheme.error
 
-  val animatedStartPadding by
-    animateDpAsState(
-      targetValue =
-        if (isInlineWithNav) {
-          echo.music.iad1tya.constants.FloatingToolbarHorizontalPadding + MiniPlayerHeight + 8.dp
-        } else {
-          12.dp
-        },
-      animationSpec =
-        androidx.compose.animation.core.spring(
-          stiffness = 500f,
-          dampingRatio = 0.9f,
-        ),
-      label = "miniPlayerInlineStartPadding",
-    )
-
   Box(
     modifier =
       modifier
         .fillMaxWidth()
-        .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-        .padding(start = animatedStartPadding, end = 12.dp)
         .wrapContentWidth(Alignment.CenterHorizontally)
         .widthIn(max = if (isTabletLandscape) 480.dp else if (isNothing) 420.dp else 340.dp)
         .height(MiniPlayerHeight)
+        .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
+        .padding(horizontal = 12.dp)
         .let { baseModifier ->
           if (swipeThumbnail) {
             baseModifier.pointerInput(Unit) {

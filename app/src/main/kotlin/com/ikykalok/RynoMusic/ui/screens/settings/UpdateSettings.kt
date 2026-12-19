@@ -36,11 +36,13 @@ import com.ikykalok.RynoMusic.LocalPlayerAwareWindowInsets
 import com.ikykalok.RynoMusic.R
 import com.ikykalok.RynoMusic.echomusic.component.UpdateInfoDialog
 import com.ikykalok.RynoMusic.echomusic.updater.autoClearOldApks
+import com.ikykalok.RynoMusic.echomusic.updater.checkForUpdate
 import com.ikykalok.RynoMusic.echomusic.updater.getAutoUpdateCheckSetting
 import com.ikykalok.RynoMusic.echomusic.updater.getBetaUpdatesSetting
 import com.ikykalok.RynoMusic.echomusic.updater.getDownloadedApkCount
 import com.ikykalok.RynoMusic.echomusic.updater.getUpdateAvailableState
 import com.ikykalok.RynoMusic.echomusic.updater.getUpdateNotificationsSetting
+import com.ikykalok.RynoMusic.echomusic.updater.saveUpdateAvailableState
 import com.ikykalok.RynoMusic.ui.component.IconButton
 import com.ikykalok.RynoMusic.ui.component.Material3SettingsGroup
 import com.ikykalok.RynoMusic.ui.component.Material3SettingsItem
@@ -48,6 +50,7 @@ import com.ikykalok.RynoMusic.ui.utils.backToMain
 import com.ikykalok.RynoMusic.ui.utils.parseMarkdownToSections
 import com.ikykalok.RynoMusic.ui.utils.parseSimpleMarkdown
 import com.ikykalok.RynoMusic.ui.utils.safeOpenUri
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -73,7 +76,10 @@ fun UpdateSettings(
     mutableStateOf(getUpdateNotificationsSetting(context))
   }
   var betaUpdatesEnabled by remember { mutableStateOf(getBetaUpdatesSetting(context)) }
-  val isUpdateAvailable = getUpdateAvailableState(context) && autoUpdateEnabled
+  var isUpdateAvailable by remember {
+    mutableStateOf(getUpdateAvailableState(context))
+  }
+  var latestTag by remember { mutableStateOf<String?>(null) }
   var apkCount by remember { mutableStateOf(getDownloadedApkCount(context)) }
   var showInfoDialog by remember { mutableStateOf(false) }
   var releaseNotes by remember { mutableStateOf<String?>(null) }
@@ -82,13 +88,64 @@ fun UpdateSettings(
     autoClearOldApks(context)
     apkCount = getDownloadedApkCount(context)
 
+    checkForUpdate(
+      context = context,
+      onSuccess = { tag, isAvailable, _, _, _, description, _, _ ->
+        saveUpdateAvailableState(context, isAvailable)
+        isUpdateAvailable = isAvailable
+        latestTag = tag
+        if (!description.isNullOrBlank() && releaseNotes.isNullOrBlank()) {
+          releaseNotes = description
+        }
+      },
+      onError = {},
+    )
+
     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
       try {
         val url =
           java.net.URL("https://api.github.com/repos/ikykalok/Ryno-App/releases/latest")
-        val json = url.openStream().bufferedReader().use { it.readText() }
-        val targetRelease = JSONObject(json)
-        releaseNotes = targetRelease.getString("body")
+        val conn =
+          (url.openConnection() as java.net.HttpURLConnection).apply {
+            connectTimeout = 10_000
+            readTimeout = 10_000
+            setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("User-Agent", "RynoMusic-Android/${BuildConfig.VERSION_NAME}")
+          }
+        val json =
+          try {
+            if (conn.responseCode in 200..299) {
+              conn.inputStream.bufferedReader().use { it.readText() }
+            } else {
+              val fallback =
+                (java.net.URL("https://api.github.com/repos/ikykalok/Ryno-App/releases?per_page=1")
+                    .openConnection() as java.net.HttpURLConnection)
+                  .apply {
+                    connectTimeout = 10_000
+                    readTimeout = 10_000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty(
+                      "User-Agent",
+                      "RynoMusic-Android/${BuildConfig.VERSION_NAME}",
+                    )
+                  }
+              try {
+                val arr = JSONArray(fallback.inputStream.bufferedReader().use { it.readText() })
+                arr.optJSONObject(0)?.toString()
+              } finally {
+                fallback.disconnect()
+              }
+            }
+          } finally {
+            conn.disconnect()
+          }
+        if (!json.isNullOrBlank()) {
+          val targetRelease = JSONObject(json)
+          val body = targetRelease.optString("body", "")
+          if (body.isNotBlank()) {
+            releaseNotes = body
+          }
+        }
       } catch (e: Exception) {
         e.printStackTrace()
       }
@@ -126,7 +183,9 @@ fun UpdateSettings(
             description = {
               if (isUpdateAvailable) {
                 Text(
-                  text = "New update is available",
+                  text =
+                    if (!latestTag.isNullOrBlank()) "New update available ($latestTag)"
+                    else "New update is available",
                   color = androidx.compose.ui.graphics.Color.Red,
                 )
               } else {

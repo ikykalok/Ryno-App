@@ -164,134 +164,44 @@ fun FloatingNavigationToolbar(
       onPodcastsClick != null
   val hasFabAction = onFabClick != null && fabIconRes != null
 
-  val activeScreen = items.find { isSelected(it) } ?: items.firstOrNull()
-  val density = LocalDensity.current
-  var measuredFullWidth by remember { mutableStateOf(0.dp) }
-  val collapseProgress by
-    animateFloatAsState(
-      targetValue = if (isCollapsed && activeScreen != null) 1f else 0f,
-      animationSpec =
-        androidx.compose.animation.core.spring(
-          stiffness = 500f,
-          dampingRatio = 0.9f,
-        ),
-      visibilityThreshold = 0.001f,
-      label = "navCollapseProgress",
-    )
-
-  BoxWithConstraints(
+  Box(
     modifier = modifier.fillMaxWidth(),
-    contentAlignment = Alignment.BottomStart,
+    contentAlignment = Alignment.Center,
   ) {
     val showSelectedLabels = true
-    val maxAvailableWidth = maxWidth.coerceAtMost(480.dp)
-    val effectiveFullWidth =
-      if (measuredFullWidth > 0.dp) measuredFullWidth.coerceAtMost(maxAvailableWidth)
-      else maxAvailableWidth
 
-    val isMorphing = collapseProgress > 0f
-    val currentWidth = lerp(effectiveFullWidth, MiniPlayerHeight, collapseProgress)
-    val currentHeight = lerp(NavigationBarHeight, MiniPlayerHeight, collapseProgress)
-    val expandedXOffset = ((maxWidth - effectiveFullWidth) / 2f).coerceAtLeast(0.dp)
-    val currentXOffset = lerp(expandedXOffset, 0.dp, collapseProgress)
-
-    Box(
-      modifier = Modifier.fillMaxSize(),
-      contentAlignment = Alignment.BottomStart,
+    HorizontalFloatingToolbar(
+      expanded = true,
+      modifier = Modifier.widthIn(max = 480.dp).then(toolbarModifier),
+      colors = toolbarColors,
+      scrollBehavior = scrollBehavior,
     ) {
-      Box(
-        modifier =
-          (if (isMorphing) {
-              Modifier.graphicsLayer { translationX = currentXOffset.toPx() }
-                .width(currentWidth)
-                .height(currentHeight)
-            } else {
-              Modifier.graphicsLayer { translationX = expandedXOffset.toPx() }.widthIn(max = 480.dp)
-            })
-            .then(toolbarModifier),
-        contentAlignment = Alignment.CenterStart,
-      ) {
-        val expandedAlpha = (1f - collapseProgress * 2.2f).coerceIn(0f, 1f)
-        HorizontalFloatingToolbar(
-          expanded = true,
-          modifier =
-            (if (isMorphing && measuredFullWidth > 0.dp) {
-                Modifier.requiredWidth(effectiveFullWidth)
-              } else {
-                Modifier.widthIn(max = 480.dp)
-              })
-              .onGloballyPositioned { coordinates ->
-                val widthDp = with(density) { coordinates.size.width.toDp() }
-                if (!isMorphing && widthDp > MiniPlayerHeight) {
-                  measuredFullWidth = widthDp
-                }
-              }
-              .graphicsLayer { alpha = expandedAlpha },
-          colors = toolbarColors,
-          scrollBehavior = scrollBehavior,
-        ) {
-          ToolbarItemsContainer(
-            items = items,
-            pureBlack = pureBlack,
-            showSelectedLabels = showSelectedLabels,
-            onMusicRecognitionClick = onMusicRecognitionClick,
-            musicRecognitionContentDescription = musicRecognitionContentDescription,
-            isSelected = isSelected,
-            onItemClick = onItemClick,
-            hasOverflowMenu = hasOverflowMenu,
-            onMusicFlowClick = onMusicFlowClick,
-            musicFlowIconRes = musicFlowIconRes,
-            musicFlowContentDescription = musicFlowContentDescription,
-            onShuffleClick = onShuffleClick,
-            shuffleEnabled = shuffleEnabled,
-            shuffleIconRes = shuffleIconRes,
-            onAiHubClick = onAiHubClick,
-            aiHubIconRes = aiHubIconRes,
-            aiHubContentDescription = aiHubContentDescription,
-            onWrappedClick = onWrappedClick,
-            onPodcastsClick = onPodcastsClick,
-            hasFabAction = hasFabAction,
-            onFabClick = onFabClick,
-            fabIconRes = fabIconRes,
-            fabContentDescription = fabContentDescription,
-            onSearchLongClick = onSearchLongClick,
-          )
-        }
-
-        val collapsedAlpha = ((collapseProgress - 0.35f) / 0.65f).coerceIn(0f, 1f)
-        if (activeScreen != null && collapsedAlpha > 0.01f) {
-          Box(
-            modifier =
-              Modifier.fillMaxSize()
-                .then(
-                  if (isCollapsed) {
-                    Modifier.clickable(
-                      interactionSource = remember { MutableInteractionSource() },
-                      indication = LocalIndication.current,
-                      role = Role.Button,
-                      onClick = onExpandClick,
-                    )
-                  } else {
-                    Modifier
-                  },
-                )
-                .graphicsLayer {
-                  alpha = collapsedAlpha
-                  val s = 0.78f + 0.22f * collapsedAlpha
-                  scaleX = s
-                  scaleY = s
-                },
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              painter = painterResource(activeScreen.iconIdActive),
-              contentDescription = stringResource(activeScreen.titleId),
-              tint = floatingToolbarSelectedItemContentColor(pureBlack),
-              modifier = Modifier.size(24.dp),
-            )
-          }
-        }
-      }
+      ToolbarItemsContainer(
+        items = items,
+        pureBlack = pureBlack,
+        showSelectedLabels = showSelectedLabels,
+        onMusicRecognitionClick = onMusicRecognitionClick,
+        musicRecognitionContentDescription = musicRecognitionContentDescription,
+        isSelected = isSelected,
+        onItemClick = onItemClick,
+        hasOverflowMenu = hasOverflowMenu,
+        onMusicFlowClick = onMusicFlowClick,
+        musicFlowIconRes = musicFlowIconRes,
+        musicFlowContentDescription = musicFlowContentDescription,
+        onShuffleClick = onShuffleClick,
+        shuffleEnabled = shuffleEnabled,
+        shuffleIconRes = shuffleIconRes,
+        onAiHubClick = onAiHubClick,
+        aiHubIconRes = aiHubIconRes,
+        aiHubContentDescription = aiHubContentDescription,
+        onWrappedClick = onWrappedClick,
+        onPodcastsClick = onPodcastsClick,
+        hasFabAction = hasFabAction,
+        onFabClick = onFabClick,
+        fabIconRes = fabIconRes,
+        fabContentDescription = fabContentDescription,
+        onSearchLongClick = onSearchLongClick,
+      )
     }
   }
 }

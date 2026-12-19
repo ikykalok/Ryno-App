@@ -91,6 +91,8 @@ import com.ikykalok.RynoMusic.ui.utils.parseMarkdownToSections
 import com.ikykalok.RynoMusic.ui.utils.parseSimpleMarkdown
 import com.ikykalok.RynoMusic.ui.utils.safeOpenUri
 import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -345,7 +347,7 @@ fun UpdateScreen(navController: NavHostController) {
                     } else {
                       val urlToDownload =
                         currentStatus.apkUrl
-                          ?: "https://github.com/ikykalok/Ryno-App/releases/download/${currentStatus.version}/echomusic.apk"
+                          ?: "https://github.com/ikykalok/Ryno-App/releases/download/${currentStatus.version}/Ryno.Music.${currentStatus.version}.apk"
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -631,12 +633,30 @@ private fun formatGitHubDate(githubDate: String): String =
     githubDate
   }
 
-fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
-  val latestVersionClean = latestVersion.removePrefix("b").removePrefix("v")
-  val currentVersionClean = currentVersion.removePrefix("b").removePrefix("v")
+private fun normalizeVersion(version: String): String =
+  version
+    .trim()
+    .removePrefix("v.")
+    .removePrefix("V.")
+    .removePrefix("v")
+    .removePrefix("V")
+    .removePrefix("b.")
+    .removePrefix("b")
+    .trimStart('.')
+    .trim()
 
-  val latestParts = latestVersionClean.split(".").map { it.toIntOrNull() ?: 0 }
-  val currentParts = currentVersionClean.split(".").map { it.toIntOrNull() ?: 0 }
+fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
+  val latestVersionClean = normalizeVersion(latestVersion)
+  val currentVersionClean = normalizeVersion(currentVersion)
+
+  val latestParts =
+    latestVersionClean.split(".").map { part ->
+      part.takeWhile { it.isDigit() }.toIntOrNull() ?: 0
+    }
+  val currentParts =
+    currentVersionClean.split(".").map { part ->
+      part.takeWhile { it.isDigit() }.toIntOrNull() ?: 0
+    }
 
   for (i in 0 until maxOf(latestParts.size, currentParts.size)) {
     val latest = latestParts.getOrElse(i) { 0 }
@@ -648,13 +668,88 @@ fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
   }
 
   if (latestVersionClean == currentVersionClean) {
-    val latestIsBeta = latestVersion.startsWith("b")
-    val currentIsBeta = currentVersion.startsWith("b")
+    val latestIsBeta = latestVersion.trim().startsWith("b", ignoreCase = true)
+    val currentIsBeta = currentVersion.trim().startsWith("b", ignoreCase = true)
 
     if (currentIsBeta && !latestIsBeta) return true
   }
 
   return false
+}
+
+private fun fetchGitHubApiText(url: String): String {
+  val connection =
+    (URL(url).openConnection() as HttpURLConnection).apply {
+      requestMethod = "GET"
+      connectTimeout = 10_000
+      readTimeout = 10_000
+      instanceFollowRedirects = true
+      setRequestProperty("Accept", "application/vnd.github+json")
+      setRequestProperty("User-Agent", "RynoMusic-Android/${BuildConfig.VERSION_NAME}")
+      setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+    }
+  return try {
+    val code = connection.responseCode
+    if (code !in 200..299) {
+      throw IOException("GitHub API HTTP $code for $url")
+    }
+    connection.inputStream.bufferedReader().use { it.readText() }
+  } finally {
+    connection.disconnect()
+  }
+}
+
+private fun findApkAsset(release: JSONObject): Pair<String, String> {
+  val assets = release.optJSONArray("assets") ?: return "" to ""
+  for (j in 0 until assets.length()) {
+    val asset = assets.optJSONObject(j) ?: continue
+    val assetName = asset.optString("name", "")
+    val contentType = asset.optString("content_type", "")
+    val isApk =
+      assetName.endsWith(".apk", ignoreCase = true) ||
+        contentType.equals("application/vnd.android.package-archive", ignoreCase = true)
+    if (isApk && !assetName.lowercase().contains("debug")) {
+      val apkSizeInBytes = asset.optLong("size", 0L)
+      val apkSizeInMB =
+        if (apkSizeInBytes > 0L) String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0)) else ""
+      val apkDownloadUrl = asset.optString("browser_download_url", "")
+      if (apkDownloadUrl.isNotEmpty()) {
+        return apkSizeInMB to apkDownloadUrl
+      }
+    }
+  }
+  return "" to ""
+}
+
+private fun fetchLatestRelease(includeBeta: Boolean): JSONObject? {
+  if (!includeBeta) {
+    try {
+      val latestJson =
+        fetchGitHubApiText("https://api.github.com/repos/ikykalok/Ryno-App/releases/latest")
+      val latest = JSONObject(latestJson)
+      if (!latest.optBoolean("draft", false)) {
+        return latest
+      }
+    } catch (e: Exception) {
+      Log.w("UpdateCheck", "Primary /releases/latest lookup failed, falling back: ${e.message}")
+    }
+  }
+
+  val listJson =
+    fetchGitHubApiText("https://api.github.com/repos/ikykalok/Ryno-App/releases?per_page=5")
+  val releases = JSONArray(listJson)
+  var firstEligible: JSONObject? = null
+  for (i in 0 until releases.length()) {
+    val release = releases.optJSONObject(i) ?: continue
+    if (release.optBoolean("draft", false)) continue
+    if (!includeBeta && release.optBoolean("prerelease", false)) continue
+    if (firstEligible == null) firstEligible = release
+    val (_, apkUrl) = findApkAsset(release)
+    if (apkUrl.isNotEmpty()) {
+      return release
+    }
+  }
+  return firstEligible
 }
 
 suspend fun checkForUpdate(
@@ -674,99 +769,61 @@ suspend fun checkForUpdate(
 ) {
   withContext(Dispatchers.IO) {
     try {
-      val url = URL("https://api.github.com/repos/ikykalok/Ryno-App/releases/latest")
-      val json = url.openStream().bufferedReader().use { it.readText() }
-      val targetRelease = JSONObject(json)
+      val includeBeta = getBetaUpdatesSetting(context)
+      val targetRelease = fetchLatestRelease(includeBeta)
+      if (targetRelease == null) {
+        withContext(Dispatchers.Main) {
+          onSuccess(BuildConfig.VERSION_NAME, false, emptyList(), "", "", null, null, null)
+        }
+        return@withContext
+      }
 
       val currentVersion = BuildConfig.VERSION_NAME
       val targetTagName = targetRelease.getString("tag_name")
-      val currentClean = currentVersion.removePrefix("b").removePrefix("v").trim()
-      val targetClean = targetTagName.removePrefix("b").removePrefix("v").trim()
-      val shouldShow = currentClean != targetClean
+      val shouldShow = isNewerVersion(targetTagName, currentVersion)
 
       if (shouldShow) {
-        val tagWithPrefix = targetRelease.getString("tag_name")
-        val displayTag = tagWithPrefix
-
+        val displayTag = targetTagName
         val changelogList = mutableListOf<ChangelogSection>()
-        var description: String? = null
         var imageUrl: String? = null
-        try {
-          val changelogUrl =
-            URL(
-              "https://github.com/ikykalok/Ryno-App/releases/download/$tagWithPrefix/changelog.json",
-            )
-          val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
-          val changelogData = JSONObject(changelogJson)
 
-          description = changelogData.optString("description").takeIf { it.isNotEmpty() }
-          imageUrl = changelogData.optString("image").takeIf { it.isNotEmpty() }
-
-          val changelogArray = changelogData.getJSONArray("changelog")
-          for (j in 0 until changelogArray.length()) {
-            val sectionObj = changelogArray.getJSONObject(j)
-            val title = sectionObj.getString("title")
-            val itemsArray = sectionObj.getJSONArray("items")
-            val itemsList = mutableListOf<String>()
-            for (k in 0 until itemsArray.length()) {
-              itemsList.add(itemsArray.getString(k))
-            }
-            changelogList.add(ChangelogSection(title, itemsList))
-          }
-        } catch (e: Exception) {
-          var body =
-            targetRelease.optString("body", context.getString(R.string.no_changelog_available))
-
-          val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
-          val match = imageRegex.find(body)
-          if (match != null) {
-            imageUrl = match.groupValues[2]
-            body = body.replace(match.value, "").trim()
-          }
-          val (parsedDesc, parsedSections) = parseMarkdownToSections(body)
-          description = parsedDesc ?: body.takeIf { parsedSections.isEmpty() }
-          changelogList.addAll(parsedSections)
+        var body =
+          targetRelease.optString("body", context.getString(R.string.no_changelog_available))
+        val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
+        val match = imageRegex.find(body)
+        if (match != null) {
+          imageUrl = match.groupValues[2]
+          body = body.replace(match.value, "").trim()
         }
+        val (parsedDesc, parsedSections) = parseMarkdownToSections(body)
+        val description = parsedDesc ?: body.takeIf { parsedSections.isEmpty() }
+        changelogList.addAll(parsedSections)
 
-        val publishedAt = targetRelease.getString("published_at")
+        val publishedAt = targetRelease.optString("published_at", "")
         val formattedReleaseDate = formatGitHubDate(publishedAt)
-        val assets = targetRelease.getJSONArray("assets")
-
-        var apkSizeInMB = ""
-        var apkDownloadUrl = ""
-        for (j in 0 until assets.length()) {
-          val asset = assets.getJSONObject(j)
-          val assetName = asset.getString("name")
-          if (
-            assetName.endsWith(".apk", ignoreCase = true) &&
-              !assetName.lowercase().contains("debug")
-          ) {
-            val apkSizeInBytes = asset.getLong("size")
-            apkSizeInMB = String.format("%.1f", apkSizeInBytes / (1024.0 * 1024.0))
-            apkDownloadUrl = asset.getString("browser_download_url")
-            break
+        val (apkSizeInMB, rawApkUrl) = findApkAsset(targetRelease)
+        val apkDownloadUrl =
+          rawApkUrl.ifEmpty {
+            targetRelease.optString("html_url", "https://github.com/ikykalok/Ryno-App/releases")
           }
-        }
 
-        if (apkDownloadUrl.isNotEmpty()) {
-          withContext(Dispatchers.Main) {
-            onSuccess(
-              displayTag,
-              true,
-              changelogList,
-              apkSizeInMB,
-              formattedReleaseDate,
-              description,
-              imageUrl,
-              apkDownloadUrl,
-            )
-          }
-          return@withContext
+        withContext(Dispatchers.Main) {
+          onSuccess(
+            displayTag,
+            true,
+            changelogList,
+            apkSizeInMB,
+            formattedReleaseDate,
+            description,
+            imageUrl,
+            apkDownloadUrl,
+          )
         }
+        return@withContext
       }
 
       withContext(Dispatchers.Main) {
-        onSuccess(currentVersion, false, emptyList(), "", "", null, null, null)
+        onSuccess(targetTagName, false, emptyList(), "", "", null, null, null)
       }
     } catch (e: Exception) {
       Log.e("UpdateCheck", "Error checking for updates: ${e.message}", e)
@@ -792,78 +849,33 @@ data class WhatsNewInfo(
   val description: String?,
 )
 
-/**
- * URLConnection defaults both connect and read timeouts to 0 (infinite) — opening a stream without
- * setting them can hang this Dispatchers.IO call indefinitely on a stalled request.
- */
-private fun openTimedStream(url: String): java.io.InputStream =
-  (URL(url).openConnection() as java.net.URLConnection)
-    .apply {
-      connectTimeout = 15_000
-      readTimeout = 15_000
-    }
-    .getInputStream()
-
-/**
- * Looks up the release whose tag matches [currentVersion] (not necessarily the latest — the user
- * may be a version or two behind "latest" right after installing an update) and returns its
- * changelog, mirroring the parsing [checkForUpdate] does for the newest release.
- */
 suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
   withContext(Dispatchers.IO) {
     try {
-      val cleanCurrent = currentVersion.removePrefix("b").removePrefix("v").trim()
+      val cleanCurrent = normalizeVersion(currentVersion)
       val releasesJson =
-        openTimedStream("https://api.github.com/repos/ikykalok/Ryno-App/releases")
-          .bufferedReader()
-          .use { it.readText() }
+        fetchGitHubApiText("https://api.github.com/repos/ikykalok/Ryno-App/releases?per_page=10")
       val releases = JSONArray(releasesJson)
 
       var matchedRelease: JSONObject? = null
       for (i in 0 until releases.length()) {
         val release = releases.getJSONObject(i)
-        val tagClean = release.getString("tag_name").removePrefix("b").removePrefix("v").trim()
+        val tagClean = normalizeVersion(release.getString("tag_name"))
         if (tagClean == cleanCurrent) {
           matchedRelease = release
           break
         }
       }
       val release = matchedRelease ?: return@withContext null
-      val tag = release.getString("tag_name")
 
-      val changelogList = mutableListOf<ChangelogSection>()
-      var description: String? = null
-      try {
-        val changelogJson =
-          openTimedStream(
-              "https://github.com/ikykalok/Ryno-App/releases/download/$tag/changelog.json",
-            )
-            .bufferedReader()
-            .use { it.readText() }
-        val changelogData = JSONObject(changelogJson)
-        description = changelogData.optString("description").takeIf { it.isNotEmpty() }
-        val changelogArray = changelogData.getJSONArray("changelog")
-        for (j in 0 until changelogArray.length()) {
-          val sectionObj = changelogArray.getJSONObject(j)
-          val title = sectionObj.getString("title")
-          val itemsArray = sectionObj.getJSONArray("items")
-          val itemsList = mutableListOf<String>()
-          for (k in 0 until itemsArray.length()) {
-            itemsList.add(itemsArray.getString(k))
-          }
-          changelogList.add(ChangelogSection(title, itemsList))
-        }
-      } catch (e: Exception) {
-        var body = release.optString("body", "")
-        val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
-        imageRegex.find(body)?.let { match -> body = body.replace(match.value, "").trim() }
-        val (parsedDesc, parsedSections) = parseMarkdownToSections(body)
-        description = parsedDesc ?: body.takeIf { parsedSections.isEmpty() }
-        changelogList.addAll(parsedSections)
-      }
+      var body = release.optString("body", "")
+      val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
+      imageRegex.find(body)?.let { match -> body = body.replace(match.value, "").trim() }
+      val (parsedDesc, parsedSections) = parseMarkdownToSections(body)
+      val description = parsedDesc ?: body.takeIf { parsedSections.isEmpty() }
 
-      if (changelogList.isEmpty() && description.isNullOrBlank()) return@withContext null
-      WhatsNewInfo(changelogList, description)
+      if (parsedSections.isEmpty() && description.isNullOrBlank()) return@withContext null
+      WhatsNewInfo(parsedSections, description)
     } catch (e: Exception) {
       Log.e("WhatsNew", "Failed to fetch changelog for version $currentVersion: ${e.message}", e)
       null
