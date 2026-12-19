@@ -957,7 +957,6 @@ class MainActivity : ComponentActivity() {
           rememberPreference(CollapseNavBarOnScrollKey, defaultValue = true)
         val floatingNavBarScrollConnection =
           rememberFloatingTabBarScrollConnection(scrollThreshold = 40.dp)
-        val isDefaultNavCollapsed = false
 
         val playerBottomSheetState =
           rememberBottomSheetState(
@@ -965,8 +964,6 @@ class MainActivity : ComponentActivity() {
             collapsedBound =
               if (useFloatingNavBar && !showRail && shouldShowNavigationBar) {
                 0.dp
-              } else if (isDefaultNavCollapsed) {
-                bottomInset + FloatingToolbarBottomPadding + MiniPlayerHeight
               } else {
                 bottomInset +
                   (if (!showRail && shouldShowNavigationBar) navPadding else 0.dp) +
@@ -1537,7 +1534,7 @@ class MainActivity : ComponentActivity() {
                     onPlayerMenuShown = { showPlayerMenuRequested = false },
                     showLyricsRequested = showLyricsRequested,
                     onLyricsShown = { showLyricsRequested = false },
-                    isInlineWithNav = isDefaultNavCollapsed,
+                    isInlineWithNav = false,
                   )
 
                   val navSlideDistance =
@@ -1592,32 +1589,8 @@ class MainActivity : ComponentActivity() {
                     Box(
                       modifier =
                         Modifier.align(Alignment.BottomCenter)
-                          .zIndex(
-                            if (
-                              isDefaultNavCollapsed &&
-                                !playerBottomSheetState.isExpanded &&
-                                playerBottomSheetState.progress < 0.05f
-                            ) {
-                              2f
-                            } else {
-                              0f
-                            },
-                          )
                           .height(navSlideDistance)
-                          .graphicsLayer {
-                            val slidePx = navSlideDistance.toPx()
-                            val navBarHeightPx = navigationBarHeight.toPx()
-                            translationY =
-                              if (navBarHeightPx == 0f) {
-                                slidePx
-                              } else {
-                                val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
-                                val slideOffset = slidePx * progress
-                                val hideOffset =
-                                  slidePx * (1f - navBarHeightPx / NavigationBarHeight.toPx())
-                                slideOffset + hideOffset
-                              }
-                          },
+                          .graphicsLayer { translationY = navOffsetY.toPx() }
                     ) {
                       FloatingNavigationToolbar(
                         items = navigationItems,
@@ -1646,11 +1619,8 @@ class MainActivity : ComponentActivity() {
                           navController.navigate("podcasts") { launchSingleTop = true }
                         },
                         onSearchLongClick = onRailSearchLongClick,
-                        isCollapsed =
-                          isDefaultNavCollapsed &&
-                            !playerBottomSheetState.isExpanded &&
-                            playerBottomSheetState.progress < 0.05f,
-                        onExpandClick = { floatingNavBarScrollConnection.expand() },
+                        isCollapsed = false,
+                        onExpandClick = {},
                         isSelected = { screen ->
                           currentRoute == screen.route ||
                             currentRoute?.startsWith("${screen.route}/") == true
@@ -1709,7 +1679,7 @@ class MainActivity : ComponentActivity() {
                     onPlayerMenuShown = { showPlayerMenuRequested = false },
                     showLyricsRequested = showLyricsRequested,
                     onLyricsShown = { showLyricsRequested = false },
-                    isInlineWithNav = isDefaultNavCollapsed,
+                    isInlineWithNav = false,
                   )
                 }
 

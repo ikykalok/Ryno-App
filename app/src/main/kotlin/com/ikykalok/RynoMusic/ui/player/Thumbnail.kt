@@ -418,6 +418,7 @@ fun Thumbnail(
           ThumbnailHeader(
             queueTitle = queueTitle,
             albumTitle = mediaMetadata?.album?.title,
+            songTitle = mediaMetadata?.title,
             textColor = textBackgroundColor,
           )
         }
@@ -513,6 +514,7 @@ fun Thumbnail(
 private fun ThumbnailHeader(
   queueTitle: String?,
   albumTitle: String?,
+  songTitle: String?,
   textColor: Color,
   modifier: Modifier = Modifier,
 ) {
@@ -539,7 +541,10 @@ private fun ThumbnailHeader(
           color = textColor,
         )
       }
-      val playingFrom = albumTitle ?: queueTitle
+      val playingFrom =
+        queueTitle?.takeIf { it.isNotBlank() }
+          ?: albumTitle?.takeIf { it.isNotBlank() }
+          ?: songTitle?.takeIf { it.isNotBlank() }
       AnimatedContent(
         targetState = playingFrom,
         transitionSpec = { fadeIn() togetherWith fadeOut() },

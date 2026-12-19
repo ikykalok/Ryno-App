@@ -164,6 +164,10 @@
     *;
 }
 
+## In-App Update Checker & Release JSON Models
+-keep class com.ikykalok.RynoMusic.echomusic.updater.** { *; }
+-keepclassmembers class com.ikykalok.RynoMusic.echomusic.updater.** { *; }
+
 ## Kotlinx Serialization
 -keepattributes *Annotation*
 -keepclassmembers class com.music.shazamkit.models.** {
