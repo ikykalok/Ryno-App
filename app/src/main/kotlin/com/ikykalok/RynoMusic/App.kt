@@ -138,6 +138,7 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     }
 
     applicationScope.launch(Dispatchers.IO) {
+      com.ikykalok.RynoMusic.utils.IconUtils.ensureValidLauncherIcon(this@App)
       try {
         java.net.InetAddress.getByName("music.youtube.com")
         java.net.InetAddress.getByName("youtubei.googleapis.com")

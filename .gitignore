@@ -53,6 +53,7 @@ replay_pid*.log
 
 # Raw icon sources & local screenshots
 New icon/
+new icon/
 Screenshots/
 
 # Reference source repositories (never commit)

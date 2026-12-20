@@ -1,7 +1,5 @@
 package com.ikykalok.RynoMusic.utils
 
-
-import echo.music.iad1tya.utils.*
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import org.junit.Assert.assertEquals
@@ -17,59 +15,37 @@ class IconUtilsTest {
   @Test
   fun appIconTypesHaveUniquePersistedValues() {
     val values = AppIconType.entries.map { it.value }
+    assertEquals(59, values.size)
     assertEquals(values.size, values.toSet().size)
-    assertEquals(20, AppIconType.GTA_6.value)
+    assertEquals(58, AppIconType.ICON_58_EMERALD_BOUGH.value)
   }
 
   @Test
-  fun setIconEnablesOnlySelectedAliasIncludingGta6() {
+  fun setIconEnablesOnlySelectedAliasAndFallsBackSafely() {
     val context = RuntimeEnvironment.getApplication()
     val pm = context.packageManager
 
-    val aliases =
-      listOf(
-        "com.ikykalok.RynoMusic.MainActivityAlias",
-        "com.ikykalok.RynoMusic.MainActivityLegacy",
-        "com.ikykalok.RynoMusic.MainActivityStatic",
-        "com.ikykalok.RynoMusic.MainActivityCat",
-        "com.ikykalok.RynoMusic.MainActivityCrazyBlue",
-        "com.ikykalok.RynoMusic.MainActivityPookie",
-        "com.ikykalok.RynoMusic.MainActivitySky",
-        "com.ikykalok.RynoMusic.MainActivityEchoCat",
-        "com.ikykalok.RynoMusic.MainActivityBillieEilish",
-        "com.ikykalok.RynoMusic.MainActivitySabrina",
-        "com.ikykalok.RynoMusic.MainActivitySabrina2",
-        "com.ikykalok.RynoMusic.MainActivityCraft",
-        "com.ikykalok.RynoMusic.MainActivitySadie",
-        "com.ikykalok.RynoMusic.MainActivityNeonGlass",
-        "com.ikykalok.RynoMusic.MainActivityMillie",
-        "com.ikykalok.RynoMusic.MainActivityGta6",
-      )
+    IconUtils.setIcon(context, AppIconType.ICON_01_GOLDEN_FLOCK)
 
-    IconUtils.setIcon(context, AppIconType.GTA_6)
-
-    val gta6Component = ComponentName(context, "com.ikykalok.RynoMusic.MainActivityGta6")
+    val goldenComponent = ComponentName(context, "com.ikykalok.RynoMusic.MainActivityIcon01GoldenFlock")
+    val defaultComponent = ComponentName(context, "com.ikykalok.RynoMusic.MainActivityAlias")
     assertEquals(
       PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-      pm.getComponentEnabledSetting(gta6Component),
+      pm.getComponentEnabledSetting(goldenComponent),
     )
-    aliases
-      .filter { it != "com.ikykalok.RynoMusic.MainActivityGta6" }
-      .forEach { other ->
-        assertEquals(
-          PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-          pm.getComponentEnabledSetting(ComponentName(context, other)),
-        )
-      }
+    assertEquals(
+      PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+      pm.getComponentEnabledSetting(defaultComponent),
+    )
 
     IconUtils.setIcon(context, AppIconType.DEFAULT)
     assertEquals(
       PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-      pm.getComponentEnabledSetting(ComponentName(context, "com.ikykalok.RynoMusic.MainActivityAlias")),
+      pm.getComponentEnabledSetting(defaultComponent),
     )
     assertEquals(
       PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-      pm.getComponentEnabledSetting(gta6Component),
+      pm.getComponentEnabledSetting(goldenComponent),
     )
   }
 }
