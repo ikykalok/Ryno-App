@@ -1,369 +1,153 @@
 <div align="center">
-  <img src="assets/banner.png" alt="Echo Music Logo"/>
+  <img src="./Ryno%20Music%20App%20Logo.png" alt="Ryno Music Logo" width="132" />
 
-  <p><b>A modern Android music app with ad-free streaming, synced lyrics, offline playback, and an intuitive user experience.</b></p>
+  <h1>Ryno Music</h1>
+
+  <p><b>A fast, ad-free Material 3 YouTube Music &amp; high-fidelity audio player for Android.</b></p>
+
+  <p>
+    <a href="https://github.com/ikykalok/Ryno-App/releases/latest">
+      <img src="https://img.shields.io/github/v/release/ikykalok/Ryno-App?style=for-the-badge&color=E53935&label=Latest%20Release" alt="Latest Release" />
+    </a>
+    <a href="https://github.com/ikykalok/Ryno-App/releases">
+      <img src="https://img.shields.io/github/downloads/ikykalok/Ryno-App/total?style=for-the-badge&color=1E88E5&label=Downloads" alt="Downloads" />
+    </a>
+    <a href="./LICENSE">
+      <img src="https://img.shields.io/github/license/ikykalok/Ryno-App?style=for-the-badge&color=43A047" alt="GPL-3.0 License" />
+    </a>
+    <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Kotlin-7F52FF?style=for-the-badge&logo=android&logoColor=white" alt="Android Kotlin" />
+    <a href="https://t.me/Tero_music1">
+      <img src="https://img.shields.io/badge/Telegram-Community-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Community" />
+    </a>
+    <a href="https://music.itsalok.in">
+      <img src="https://img.shields.io/badge/Website-music.itsalok.in-111111?style=for-the-badge" alt="Official Website" />
+    </a>
+  </p>
 </div>
-
----
-
-## Achievements
-<a href="https://trendshift.io/repositories/160234?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/160234" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/160234?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/160234/daily?language=Kotlin" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/160234?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/160234/monthly?language=Kotlin" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a>
-
----
-
-## Overview
-
-Echo Music delivers a seamless, premium listening experience by leveraging YouTube Music's vast library — without the ads. It adds powerful extras including offline downloads, real-time synchronized lyrics, and environment-aware music recognition.
-
-> [!IMPORTANT]
-> **In-app OTA updates have been permanently removed.** Please update manually via the website. Echo Music is completely free and ad-free; the few ads shown during a manual download help support the ongoing development of this project. Please do not open issues requesting to bring this back. Thank you for your support!
-
----
-
-## Community
-
-**Discord**: [Join the Echo Music Discord server](https://discord.gg/Xt5hgsJJuA)
-
----
-
-## Sponsor
-
-[![Sponsor](https://readme.cash/i/qx6lmx2nwz.svg)](https://readme.cash/c/qx6lmx2nwz)
 
 ---
 
 ## Table of Contents
 
 - [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [320 kbps Audio Extension](#320-kbps-audio-extension)
-- [Lossless Audio Extension](#lossless-audio-extension)
-- [Installation & Setup](#installation--setup)
+- [Key Features](#key-features)
+- [Download & Installation](#download--installation)
+- [Building from Source](#building-from-source)
+- [Community & Connect](#community--connect)
 - [Support the Project](#support-the-project)
-- [Contributors](#contributors)
-- [Special Thanks](#special-thanks)
+- [Maintainer & Special Thanks](#maintainer--special-thanks)
+- [Legal Disclaimer & License](#legal-disclaimer--license)
 
 ---
 
-## Screenshots
+## Overview
 
-<div align="left">
-  <table style="margin: 0 auto; border-collapse: collapse;">
-    <tr>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Home Screen</b><br><br>
-        <img src="Screenshots/Home.png" alt="Home Screen" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Material Player</b><br><br>
-        <img src="Screenshots/Material%20you%20music%20page.png" alt="Material Player" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Apple Style Player</b><br><br>
-        <img src="Screenshots/Apple%20inspired%20music%20page.png" alt="Apple Style Player" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Synchronized Lyrics</b><br><br>
-        <img src="Screenshots/lyrics.png" alt="Synchronized Lyrics" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Search & Explore</b><br><br>
-        <img src="Screenshots/search%20page.png" alt="Search & Explore" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <b>Music Library</b><br><br>
-        <img src="Screenshots/library.png" alt="Music Library" width="220" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/>
-      </td>
-    </tr>
-  </table>
-</div>
+**Ryno Music** delivers a fast, ad-free listening experience powered by YouTube Music's vast catalog alongside lossless and high-bitrate audio extensions, real-time word-by-word synced lyrics, advanced DSP audio processing, and expressive Material 3 personalization.
+
+- **100% Free & Ad-Free:** Stream, download, and customize your listening experience with zero ads.
+- **Built-In System Update Checker:** Automatically checks for new official releases directly from [`ikykalok/Ryno-App` Releases](https://github.com/ikykalok/Ryno-App/releases/latest) and [music.itsalok.in](https://music.itsalok.in).
 
 ---
 
-## Features
+## Key Features
 
-### What's New
+### Playback & Audio Engine
+| Feature | Details |
+| :--- | :--- |
+| **Ad-Free Streaming** | Seamless playback across songs, albums, playlists, and podcasts. |
+| **Mix (Beta) & Smart Crossmix** | DJ-style song transitions with selectable styles, length presets, and transition planning. |
+| **Best Part** | Jump straight to the chorus or highlight section of a track. |
+| **Audio Lab & Signal Path** | Live visual signal path with Custom Equalizer + Peak Limiter, Progenitor Stereo Reverb, Spatial 8D audio, and Bit-Perfect USB DAC support. |
+| **Artist Video** | Apple Music style motion artwork on Artist pages. |
+| **Offline & Auto Downloads** | Smart automatic downloads based on listening history and likes, with retry logic. |
+| **Hardware & Screen-Off Controls** | Screen-off volume key track skipping, headset controls, Bluetooth metadata, and Android Auto / TV support. |
 
-> **Music DNA (New!)** — Instantly uncover the backstory of any track. Echo Music queries Genius for deep track annotations, and intelligently falls back to Wikipedia API extracts for regional or obscure tracks where crowd-sourced meanings are missing.
+### High-Fidelity Audio Sources
+- **Monochrome:** Built-in lossless **FLAC** audio source.
+- **JioSaavn:** Built-in **AAC 320 kbps** audio source.
+- **Custom Extensions:** Support for custom audio source extension servers.
 
-<br>
+### Synced Lyrics & Translation
+- **Multi-Provider Word-by-Word Lyrics:** Real-time synced lyrics from BetterLyrics, YouLyPlus, LRCLIB, KuGou, SimpMusic, and Paxsenix.
+- **Local Lyrics & Song Editor:** Edit track metadata, pick custom cover art, and edit `.lrc`, `.srt`, `.ttml`, and `.txt` lyrics right from the song menu.
+- **Kilo Translation:** Free, API-keyless in-app lyrics translation.
 
-<details>
-<summary><b>Streaming & Playback</b></summary>
-<br>
+### Personalization & Themes
+- **Adaptive Themes:** Material You dynamic theming, **Nothing UI** (Nothing OLED Dark & Nothing Light), and Liquid Glass live previews.
+- **58+ Uncropped App Icons:** Choose from the official Default Ryno Music icon, 58 curated uncropped 1:1 square launcher icons, or pin custom gallery shortcut icons.
+- **Clean & Familiar Navigation:** Stable bottom navigation bar, classic MiniPlayer, dynamic `Now Playing` Player header, and bottom `Song / Video / Lyrics` switcher.
+- **Ryno Wrapped & Listening Summary:** Explore your top tracks, artists, and listening stats with shareable summary cards.
 
-- **Ad-Free** — Stream without any interruptions.
-- **Lossless & Hi-Res Audio Streaming** — Stream uncompressed studio-quality FLAC/ALAC up to 24-bit/192kHz with the [lossless-extension](https://github.com/EchoMusicApp/lossless-extension).
-- **High-Quality 320 kbps Streaming** — Stream crystal-clear 320 kbps audio with the [320kbs-extension](https://github.com/EchoMusicApp/320kbs-extension).
-- **Data Saver Mode** — Reduce data consumption when streaming on cellular networks.
-- **Seamless Playback** — Switch effortlessly between audio-only and video modes.
-- **Background Playback** — Listen while using other apps or with the screen off.
-- **Offline Mode** — Download tracks, albums, and playlists via a dedicated download manager.
-- **Crossfade** — Smooth transitions between tracks.
-- **Canvas Animations** — Visual animations while playing music.
-
-</details>
-
-<details>
-<summary><b>Discovery & Echo Find</b></summary>
-<br>
-
-- **Echo Find** — Identify songs playing around you using advanced audio recognition.
-- **Echo Brain** — An intelligent, on-device engine that analyzes your listening momentum and auto-injects perfectly aligned tracks into your queue.
-- **Smart Recommendations** — Personalized suggestions based on your listening history.
-- **Comprehensive Browsing** — Explore Charts, Podcasts, Moods, and Genres.
-
-</details>
-
-<details>
-<summary><b>Lyrics</b></summary>
-<br>
-
-- **Multiple Lyric Animations** — Choose from various lyric display styles.
-- **Word-by-Word Lyrics** — Precise per-word synchronization.
-- **Lyrics+** — New lyrics provider for improved accuracy and coverage.
-- **AI Translation** — Built-in Google Translate integration for lyrics in any language.
-
-  For AI lyrics translation, select **API Route** in the AI settings, enter your [API key](https://www.api-route.com/api-keys), and choose a model available to that key. The preset uses `https://global.api-route.com/v1/chat/completions` with `claude-fable-5-1`; you can enter another exact model ID from the authenticated `/v1/models` catalog using the custom model option. Model availability depends on your key's group and permissions. See the [quickstart](https://www.api-route.com/docs/quickstart).
-
-</details>
-
-<details>
-<summary><b>Integrations</b></summary>
-<br>
-
-- **Music Sharing via Odesli** — Share songs as Song.link for cross-platform listening.
-- **Set as Ringtone** — Directly set any song as your device ringtone.
-
-</details>
-
-<details>
-<summary><b>Smart Playback</b></summary>
-<br>
-
-- **Pause on Mute** — Auto-pause when your device is muted.
-- **Resume on Bluetooth** — Playback resumes when headphones or earbuds reconnect.
-
-</details>
-
-<details>
-<summary><b>Customization</b></summary>
-<br>
-
-- **UI Density Scale** — Adjust interface spacing to your preference.
-- **High Refresh Rate Support** — Smoother UI and animations on supported displays.
-- **Fluid UI & Animations** — Material 3 Emphasized easing and GPU-accelerated lyrics for a silky smooth, lag-free experience.
-- **Hide Player Thumbnail** — Keep the player minimal without album art.
-- **Crop Album Art** — Adjust album art display to fit your style.
-- **Hide Video Songs** — Filter out video content from your feed.
-- **Hide YouTube Shorts** — Keep Shorts out of your music browsing.
-
-</details>
+### Discovery, Podcasts & Smart Tools
+- **Recognize Music:** Instant song recognition accessible directly from the top app bar.
+- **Listen Together:** Synchronized group listening sessions with friends.
+- **Podcasts:** Dedicated Podcasts experience with auto-loading categories and episode tracking.
+- **Spotify Library Import & Sync:** Connect your Spotify account to import playlists and liked songs cleanly.
+- **Music DNA, AI Hub & Ringtone Trimmer:** Discover listening patterns, use AI tools, and trim custom ringtones with a Material 3 Expressive 48-bar waveform editor.
 
 ---
 
-## 320 kbps Audio Extension
+## Download & Installation
 
-Want to experience crystal-clear, high-bitrate **320 kbps** audio in Echo Music?
+1. Visit the **[Official Website](https://music.itsalok.in)** or **[GitHub Releases](https://github.com/ikykalok/Ryno-App/releases/latest)**.
+2. Download the latest signed **`Ryno Music v<version>.apk`** asset.
+3. Open the APK on your Android device and allow installation from unknown sources if prompted.
 
-By default, YouTube Music delivers standard streaming quality. Echo Music includes built-in support for third-party extension sources, allowing you to stream high-fidelity **320 kbps** audio directly within the app using the official 320 kbps extension!
-
-Visit the official repository to get started:  
-**[https://github.com/EchoMusicApp/320kbs-extension](https://github.com/EchoMusicApp/320kbs-extension)**
-
-### How to Enable 320 kbps Audio:
-
-1. **Visit the Extension Repository**:
-   - Go to [EchoMusicApp/320kbs-extension](https://github.com/EchoMusicApp/320kbs-extension).
-   - Follow the setup and deployment instructions in the repository to deploy or obtain your extension server endpoint.
-
-2. **Add the Server in Echo Music**:
-   - Open the Echo Music app on your Android device.
-   - Tap your profile avatar in the top-right corner to open the **Account** sheet.
-   - Tap **Extensions** to open the Extension Sources settings.
-   - Scroll down to the **Add new** section and tap **Add Custom Server**.
-   - Enter a name (such as `320kbps Audio`) and paste your server's endpoint URL.
-   - Save the server.
-
-3. **Set Playback Priority**:
-   - In the **Extensions** menu, ensure **Prefer Extension Audio** is toggled **ON**.
-   - With this enabled, Echo Music will automatically search and stream high-bitrate 320 kbps audio from your extension before falling back to YouTube Music.
-   - Enjoy studio-quality 320 kbps playback with real-time format and bitrate indicators on the now playing screen!
+> [!NOTE]
+> All official releases from `ikykalok/Ryno-App` are signed with the permanent release certificate, so new versions upgrade seamlessly in place without uninstalling.
 
 ---
 
-## Lossless Audio Extension
+## Building from Source
 
-Want to experience studio-master **Lossless (FLAC / ALAC)** and **Hi-Res Audio** (up to 24-bit / 192 kHz) directly in Echo Music?
+### Prerequisites
+- **JDK 21** (Temurin / OpenJDK)
+- **Android SDK** (`compileSdk = 37`, `minSdk = 26`, `targetSdk = 36`)
+- **Android NDK** `28.2.13676358` & **CMake** `3.22.1` (for `usbaudio` native DSP/USB module)
 
-Echo Music features a dedicated lossless audio pipeline with bit-perfect DAC pass-through, real-time Bluetooth codec telemetry (LDAC, aptX HD), and live format badges (`FLAC`, `Hi-Res`, `Bit-Perfect`). By connecting the official **Lossless Extension**, you can stream uncompressed, bit-perfect music from lossless providers directly within the app!
+### One-Command Release Build
+```bash
+# Windows (CMD / PowerShell)
+.\gradlew.bat assembleArm64FossRelease
 
-Visit the official repository to get started:  
-**[https://github.com/EchoMusicApp/lossless-extension](https://github.com/EchoMusicApp/lossless-extension)**
+# Linux / macOS
+./gradlew assembleArm64FossRelease
+```
 
-### How to Enable Lossless Audio:
-
-1. **Visit the Extension Repository**:
-   - Go to [EchoMusicApp/lossless-extension](https://github.com/EchoMusicApp/lossless-extension).
-   - Follow the setup and deployment instructions to deploy your lossless provider instance (e.g., via Vercel, Railway, Docker, or self-hosted server) or obtain your custom lossless endpoint URL.
-
-2. **Add the Lossless Server in Echo Music**:
-   - Open the Echo Music app on your Android device.
-   - Tap your profile avatar (or the **Settings** gear icon) to open the **Account / Settings** sheet.
-   - Tap **Extensions** to open the Extension Sources screen.
-   - Scroll down to the **Add new** section and tap **Add Custom Server**.
-   - Enter your server configuration:
-     - **Name**: e.g., `Lossless FLAC` or `Hi-Res Audio`
-     - **Server URL**: Paste your deployed extension endpoint (e.g., `https://your-lossless-server.vercel.app`).
-   - Tap **Done** to save the server.
-
-3. **Configure Playback Priority & Audio Pipeline**:
-   - In the **Extensions** menu, ensure **Prefer Extension Audio** is toggled **ON**.
-   - When enabled, Echo Music will prioritize searching and streaming uncompressed FLAC/ALAC audio from your lossless server before falling back to YouTube Music.
-   - *(Optional — Audiophile Hardware)*:
-     - **External USB DAC**: Connect a USB DAC via OTG to automatically activate Echo Music's **Bit-Perfect Audio Pipeline**, bypassing Android's OS resampling engine (`Bit-Perfect • 24-bit / 192 kHz`).
-     - **Hi-Res Bluetooth**: Connect headphones supporting LDAC, aptX HD, or LC3 to view real-time Bluetooth telemetry and the gold **Hi-Res** badge on the player.
-
-4. **Verify Lossless Playback**:
-   - Play any track and expand to the full player screen.
-   - Look for the format badge (e.g., `FLAC 16-bit / 44.1kHz` or `FLAC 24-bit / 96kHz`) next to the playback controls confirming that you are streaming true lossless audio!
+Compiled release APKs are automatically copied to `output/Ryno Music v.<version>.apk`.
 
 ---
 
-## Installation & Setup
+## Community & Connect
 
-### Android Installation
-
-Download the latest pre-compiled APK from the [Releases Page](https://github.com/EchoMusicApp/Echo-Music/releases/latest).
-
-<details>
-<summary><b>Building from Source</b></summary>
-<br>
-
-1. **Clone the Repository**
-
-   ```bash
-   git clone https://github.com/EchoMusicApp/Echo-Music.git
-   cd Echo-Music
-   ```
-
-2. **Configure Android SDK**
-   Create a `local.properties` file:
-
-   ```bash
-   echo "sdk.dir=/path/to/your/android/sdk" > local.properties
-   ```
-
-   _(For detailed paths on Windows/macOS/Linux, refer to [SETUP.md](SETUP.md))_
-
-3. **Firebase Configuration (Optional)**
-   Firebase is required for analytics and crash reporting. See the instructions in [SETUP.md](SETUP.md#3-configure-firebase-optional) for adding your `google-services.json`.
-
-4. **Build the Application**
-   To build the Universal Debug variant:
-   ```bash
-   ./gradlew assembleUniversalGmsDebug
-   ```
-
-   _(For optimized ARM64 builds, release builds, or other options, refer to [SETUP.md](SETUP.md))_
-
-</details>
+- **Official Website:** [music.itsalok.in](https://music.itsalok.in)
+- **Telegram Community:** [t.me/Tero_music1](https://t.me/Tero_music1)
+- **GitHub:** [github.com/ikykalok](https://github.com/ikykalok)
+- **Instagram:** [@ikyk.alok](https://www.instagram.com/ikyk.alok)
+- **X (Twitter):** [@ikykAlok](https://x.com/ikykAlok)
 
 ---
 
 ## Support the Project
 
-If Echo Music has been useful to you, consider supporting its development.
+If you enjoy using **Ryno Music** and want to support ongoing development:
 
-<div align="left">
-  <table style="margin: 0 auto; border-collapse: collapse; border: none;">
-    <tr>
-      <td align="center" style="padding: 15px; border: none;">
-        <a href="https://buymeacoffee.com/iad1tya" style="text-decoration:none;"><img src="assets/bmac.png" alt="Buy Me A Coffee Logo" width="140" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/></a>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <a href="https://intradeus.github.io/http-protocol-redirector/?r=upi://pay?pa=iad1tya@upi&pn=Aditya%20Yadav&am=&tn=Thank%20You" style="text-decoration:none;"><img src="assets/UPI.png" alt="UPI Logo" width="140" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/></a>
-      </td>
-      <td align="center" style="padding: 15px; border: none;">
-        <a href="https://www.patreon.com/cw/iad1tya" style="text-decoration:none;"><img src="assets/patreon3.webp" alt="Patreon Logo" width="140" style="border-radius: 12px; box-shadow: 0 8px 16px rgba(0,0,0,0.2);"/></a>
-      </td>
-    </tr>
-  </table>
-</div>
-
-<br>
-
-<details>
-<summary><b>Cryptocurrency Options</b></summary>
-<br>
-
-| Network      | Address                                        |
-| :----------- | :--------------------------------------------- |
-| **Bitcoin**  | `bc1qcvyr7eekha8uytmffcvgzf4h7xy7shqzke35fy`   |
-| **Ethereum** | `0x51bc91022E2dCef9974D5db2A0e22d57B360e700`   |
-| **Solana**   | `9wjca3EQnEiqzqgy7N5iqS1JGXJiknMQv6zHgL96t94S` |
-
-</details>
+- **Buy Me a Coffee:** [buymeacoffee.com/ikyk](https://buymeacoffee.com/ikyk)
+- **UPI:** `7014180967@fam`
 
 ---
 
-## Contributors
+## Maintainer & Special Thanks
 
-Without the support of this incredible open-source community, none of this would be possible. Thank you to everyone who has contributed to Echo Music!
-
-<!-- readme: contributors -start -->
-<table>
-<tr><td align="center"><a href="https://github.com/ikykalok"><img src="https://avatars.githubusercontent.com/u/353000095?v=4" width="60" height="60" /></a></td></tr>
-</table>
-<!-- readme: contributors -end -->
-
+- **Maintainer:** **Alok** ([@ikykalok](https://github.com/ikykalok))
+- **Open-Source Special Thanks:** Echo Music, Metrolist, InnerTune, Vivi Music, ArchiveTune, Better Lyrics, SimpMusic, NewPipeExtractor, and all open-source contributors whose GPL-3.0 work makes projects like this possible.
 
 ---
 
-## Special Thanks
+## Legal Disclaimer & License
 
-Echo Music stands on the shoulders of several excellent open-source projects. Sincere thanks to:
+**Ryno Music** is a free, open-source, non-commercial Android client distributed strictly for personal and educational use. Ryno Music does not host, store, or distribute copyrighted audio files; all content is streamed from third-party public sources.
 
-| Project                                                                                                                   | Description                                         |
-| :------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------- |
-| **[Metrolist](https://github.com/MetrolistGroup/Metrolist)** & **[Vivi Music](https://github.com/vivizzz007/vivi-music)** | Foundational inspiration and architecture reference |
-| **[ArchiveTune](https://github.com/koiverse/ArchiveTune)**                                                                | Material You UI inspiration                         |
-| **[Better Lyrics](https://better-lyrics.boidu.dev/)**                                                                     | Lyrics enhancement and synchronization              |
-| **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)**                                                                 | Lyrics implementation reference                     |
-| **[Music Recognizer](https://github.com/aleksey-saenko/MusicRecognizer)**                                                 | Audio recognition (Echo Find)                       |
-| **[BravePipe](https://github.com/bravepipeproject/BravePipe)**                                                            | Decryption handling and backup playback engine      |
+For repository inquiries or copyright/legal notices, please reach out via [GitHub Issues](https://github.com/ikykalok/Ryno-App/issues) on `ikykalok/Ryno-App`.
 
----
-
-## Legal Disclaimer & Terms of Use
-
-### 1. 100% Free, Open-Source & Strictly Non-Commercial
-
-Echo Music is a fully open-source project (FOSS) created purely for educational purposes and personal use. We do not sell this application, nor do we monetize it in any way. There are no advertisements, no premium features, no subscriptions, and no hidden fees within the app. This project has absolutely no commercial value or financial intent.
-
-### 2. A Custom Browser with Content Filtering
-
-Echo Music acts strictly as a specialized, third-party web browser and client. It simply parses the publicly available website content and APIs of YouTube and YouTube Music, rendering them in a custom user interface. The ad-free experience it provides is fundamentally no different from using a standard web browser (like Chrome, Firefox, or Brave) equipped with a common ad-blocking extension (such as uBlock Origin).
-
-### 3. Support Content Creators
-
-We deeply respect the hard work of artists, musicians, and content creators. We strongly encourage all users to subscribe to [YouTube Premium](https://www.youtube.com/premium). Purchasing a Premium subscription is the best way to financially support the creators you listen to and ensure the continued growth of the platform. Echo Music is built as a proof-of-concept for developers and enthusiasts, not to harm creators' revenues.
-
-### 4. No Hosting of Copyrighted Material
-
-We do not host, upload, distribute, or store any audio, video, or copyrighted media files on our own servers. All content accessed through this application is stored entirely on Google's/YouTube's servers and remains the property of their respective copyright owners. The app merely acts as a conduit to stream publicly accessible links.
-
-### 5. User Responsibility & Legal Contact
-
-The software is provided "AS IS", without warranty of any kind. The developers of Echo Music do not encourage or condone piracy. Users are solely responsible for ensuring their usage of this app complies with their local copyright laws and the Terms of Service of the platforms they access.
-
-Because we do not host any media files, we cannot process DMCA takedown requests for audio or video content. However, if you represent a copyright holder or have legal concerns regarding the open-source code itself, please contact us via email at: [hello@echomusic.fun](mailto:hello@echomusic.fun)
-
----
-
-<div align="center">
-  <p>Licensed under <a href="LICENSE">GPL-3.0</a></p>
-</div>
+Licensed under the **[GNU General Public License v3.0](./LICENSE)**.
