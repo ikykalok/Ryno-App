@@ -1026,5 +1026,7 @@
     <string name="theme_mode_nothing">Nothing</string>
     <string name="theme_mode_nothing_light">Nothing Light</string>
     <string name="theme_mode_nothing_desc">Industrial monochrome with dot-matrix typography and red accents</string>
+    <string name="theme_mode_notype">NoType</string>
+    <string name="theme_mode_notype_desc">Warm ivory paper with Courier Prime, Special Elite &amp; fjord green accents</string>
     <string name="bit_perfect_desc">Bit-Perfect, %1$d-bit, %2$s, UAC%3$d</string>
     </resources>

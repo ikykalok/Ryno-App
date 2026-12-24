@@ -161,7 +161,9 @@ import com.ikykalok.RynoMusic.ui.menu.YouTubeSongMenu
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import com.ikykalok.RynoMusic.ui.utils.SnapLayoutInfoProvider
 import echo.music.iad1tya.ui.utils.resize
 import com.ikykalok.RynoMusic.utils.rememberEnumPreference
@@ -223,11 +225,14 @@ fun CommunityPlaylistCard(
   val playerConnection = LocalPlayerConnection.current
   val scope = rememberCoroutineScope()
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
-  val isDark = if (isNothing) tokens.isDark else isSystemInDarkTheme()
+  val notypeTokens = MaterialTheme.notype
+  val isDark = if (isNothing) tokens.isDark else if (isNotype) notypeTokens.isDark else isSystemInDarkTheme()
   val containerColor =
     when {
       isNothing -> tokens.surface1
+      isNotype -> notypeTokens.surface1
       isDark -> MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp)
       else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     }
@@ -238,8 +243,20 @@ fun CommunityPlaylistCard(
   Card(
     modifier = modifier.width(320.dp).height(420.dp),
     colors = CardDefaults.cardColors(containerColor = containerColor),
-    shape = RoundedCornerShape(if (isNothing) tokens.cardRadius else 28.dp),
-    border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
+    shape =
+      RoundedCornerShape(
+        when {
+          isNothing -> tokens.cardRadius
+          isNotype -> notypeTokens.cardRadius
+          else -> 28.dp
+        },
+      ),
+    border =
+      when {
+        isNothing -> BorderStroke(1.dp, tokens.border)
+        isNotype -> BorderStroke(1.dp, notypeTokens.border)
+        else -> null
+      },
     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
     onClick = onClick,
   ) {
@@ -864,19 +881,27 @@ fun HomeScreen(
             onValueUpdate = { viewModel.toggleChip(it) },
             leading = {
               val isNothing = MaterialTheme.isNothingTheme
+              val isNotype = MaterialTheme.isNotypeTheme
               val tokens = MaterialTheme.nothing
+              val notypeTokens = MaterialTheme.notype
               Box(
                 contentAlignment = Alignment.Center,
                 modifier =
                   Modifier.size(32.dp)
                     .clip(CircleShape)
                     .background(
-                      if (isNothing) tokens.surface1
-                      else MaterialTheme.colorScheme.surfaceContainer,
+                      when {
+                        isNothing -> tokens.surface1
+                        isNotype -> notypeTokens.surface1
+                        else -> MaterialTheme.colorScheme.surfaceContainer
+                      },
                     )
                     .then(
-                      if (isNothing) Modifier.border(1.dp, tokens.border, CircleShape)
-                      else Modifier,
+                      when {
+                        isNothing -> Modifier.border(1.dp, tokens.border, CircleShape)
+                        isNotype -> Modifier.border(1.dp, notypeTokens.strongBorder, CircleShape)
+                        else -> Modifier
+                      },
                     )
                     .clickable(enabled = !isRandomizing, onClick = surpriseMe),
               ) {
@@ -887,7 +912,11 @@ fun HomeScreen(
                     painter = painterResource(R.drawable.shuffle),
                     contentDescription = stringResource(R.string.home_surprise_me),
                     tint =
-                      if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+                      when {
+                        isNothing -> tokens.textPrimary
+                        isNotype -> notypeTokens.accentPrimary
+                        else -> MaterialTheme.colorScheme.onSurface
+                      },
                     modifier = Modifier.size(18.dp),
                   )
                 }

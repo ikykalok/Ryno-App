@@ -10,7 +10,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -21,6 +20,7 @@ import com.ikykalok.RynoMusic.extensions.AddonEndpoint
 import com.ikykalok.RynoMusic.extensions.ExtensionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import com.ikykalok.RynoMusic.R
+import echo.music.iad1tya.constants.BuiltInSaavnEnabledKey
 import echo.music.iad1tya.constants.JioSaavnSourceEnabledKey
 import echo.music.iad1tya.constants.MonochromeSourceEnabledKey
 import echo.music.iad1tya.constants.PreferExtensionAudioKey
@@ -89,6 +89,8 @@ fun ExtensionSettingsScreen(
   var showDialog by remember { mutableStateOf(false) }
   val (preferExtensionAudio, onPreferExtensionAudioChange) =
     rememberPreference(key = PreferExtensionAudioKey, defaultValue = true)
+  val (builtInSaavnEnabled, onBuiltInSaavnEnabledChange) =
+    rememberPreference(key = BuiltInSaavnEnabledKey, defaultValue = true)
   val (preferredAddonId, onPreferredAddonIdChange) =
     rememberPreference(key = PreferredAudioAddonIdKey, defaultValue = "")
   val (jioSaavnEnabled, onJioSaavnEnabledChange) =
@@ -100,7 +102,23 @@ fun ExtensionSettingsScreen(
     mutableStateOf("Tap to test JioSaavn & Monochrome reachability")
   }
   var preferredAddonMenuExpanded by remember { mutableStateOf(false) }
-  val selectedAddon = addons.firstOrNull { it.id == preferredAddonId && it.enabled }
+  val selectableAddons =
+    remember(addons, builtInSaavnEnabled) {
+      buildList {
+        if (builtInSaavnEnabled) {
+          add(
+            AddonEndpoint(
+              id = ExtensionManager.BUILTIN_SAAVN_ID,
+              name = ExtensionManager.BUILTIN_SAAVN_NAME,
+              url = ExtensionManager.BUILTIN_SAAVN_URL,
+              enabled = true,
+            ),
+          )
+        }
+        addAll(addons.filter { it.enabled })
+      }
+    }
+  val selectedAddon = selectableAddons.firstOrNull { it.id == preferredAddonId }
   val scrollState = rememberScrollState()
 
   Column(
@@ -116,8 +134,6 @@ fun ExtensionSettingsScreen(
       ),
     )
     Spacer(Modifier.height(16.dp))
-
-    val uriHandler = LocalUriHandler.current
 
     Material3SettingsGroup(
       title = "Playback Priority",
@@ -138,21 +154,16 @@ fun ExtensionSettingsScreen(
           ),
           Material3SettingsItem(
             title = { Text("High Quality (320kbps) Music") },
-            description = { Text("Visit 320kbps.echomusic.fun for setup guide") },
+            description = { Text("Built-in 320kbps high-quality streaming") },
             icon = painterResource(R.drawable.ic_hq),
             trailingContent = {
-              Icon(
-                painter = painterResource(R.drawable.navigate_next),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+              EchoSwitch(
+                checked = builtInSaavnEnabled,
+                onCheckedChange = onBuiltInSaavnEnabledChange,
+                modifier = Modifier.scale(0.8f),
               )
             },
-            onClick = {
-              try {
-                uriHandler.openUri("https://320kbps.echomusic.fun/")
-              } catch (_: Exception) {}
-            },
+            onClick = { onBuiltInSaavnEnabledChange(!builtInSaavnEnabled) },
           ),
         ),
     )
@@ -211,7 +222,7 @@ fun ExtensionSettingsScreen(
 
     Spacer(Modifier.height(16.dp))
 
-    if (addons.any { it.enabled }) {
+    if (selectableAddons.isNotEmpty()) {
       Material3SettingsGroup(
         title = "Audio Source",
         items =
@@ -242,9 +253,7 @@ fun ExtensionSettingsScreen(
                         preferredAddonMenuExpanded = false
                       },
                     )
-                    addons
-                      .filter { it.enabled }
-                      .forEach { addon ->
+                    selectableAddons.forEach { addon ->
                         DropdownMenuItem(
                           text = { Text(addon.name) },
                           onClick = {

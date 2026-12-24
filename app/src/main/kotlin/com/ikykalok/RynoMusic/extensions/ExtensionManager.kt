@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.music.innertube.models.Artist
 import com.music.innertube.models.SongItem
 import dagger.hilt.android.qualifiers.ApplicationContext
+import echo.music.iad1tya.constants.BuiltInSaavnEnabledKey
 import echo.music.iad1tya.utils.dataStore
 import java.net.URLEncoder
 import javax.inject.Inject
@@ -138,7 +139,10 @@ constructor(
     return u.removeSuffix("/")
   }
 
-  suspend fun getAddons(): List<AddonEndpoint> {
+  fun isBuiltInSaavnUrl(url: String): Boolean =
+    sanitizeUrl(url).equals(BUILTIN_SAAVN_URL, ignoreCase = true)
+
+  private suspend fun getStoredAddons(): List<AddonEndpoint> {
     val jsonStr = context.dataStore.data.map { it[ADDONS_KEY] }.first() ?: "[]"
     return try {
       json.decodeFromString<List<AddonEndpoint>>(jsonStr).map {
@@ -149,7 +153,33 @@ constructor(
     }
   }
 
-  suspend fun hasEnabledAddons(): Boolean = getAddons().any { it.enabled }
+  /** Returns user-configured custom addons, excluding any redundant duplicate of built-in Saavn. */
+  suspend fun getAddons(): List<AddonEndpoint> =
+    getStoredAddons().filterNot { isBuiltInSaavnUrl(it.url) }
+
+  /**
+   * Returns all enabled endpoints used for search & stream playback, combining enabled custom
+   * addons and the built-in 320kbps Saavn server (`https://saavn.itsalok.in`) when enabled.
+   */
+  suspend fun getEffectiveAddons(): List<AddonEndpoint> {
+    val prefs = context.dataStore.data.first()
+    val builtInEnabled = prefs[BuiltInSaavnEnabledKey] ?: true
+    val customEnabled = getAddons().filter { it.enabled }
+    val combined = customEnabled.toMutableList()
+    if (builtInEnabled && combined.none { isBuiltInSaavnUrl(it.url) }) {
+      combined.add(
+        AddonEndpoint(
+          id = BUILTIN_SAAVN_ID,
+          name = BUILTIN_SAAVN_NAME,
+          url = BUILTIN_SAAVN_URL,
+          enabled = true,
+        ),
+      )
+    }
+    return combined
+  }
+
+  suspend fun hasEnabledAddons(): Boolean = getEffectiveAddons().isNotEmpty()
 
   suspend fun fetchAddonName(baseUrl: String): String? =
     withContext(Dispatchers.IO) {
@@ -175,6 +205,10 @@ constructor(
 
   suspend fun addAddon(endpoint: AddonEndpoint) {
     val sanitizedUrl = sanitizeUrl(endpoint.url)
+    if (isBuiltInSaavnUrl(sanitizedUrl)) {
+      context.dataStore.edit { it[BuiltInSaavnEnabledKey] = true }
+      return
+    }
     val resolvedName =
       if (endpoint.name.isBlank()) {
         fetchAddonName(sanitizedUrl) ?: "Custom Addon"
@@ -182,7 +216,9 @@ constructor(
         endpoint.name
       }
     val current = getAddons().toMutableList()
-    current.add(endpoint.copy(name = resolvedName, url = sanitizedUrl))
+    if (current.none { it.url.equals(sanitizedUrl, ignoreCase = true) }) {
+      current.add(endpoint.copy(name = resolvedName, url = sanitizedUrl))
+    }
     context.dataStore.edit {
       it[ADDONS_KEY] = json.encodeToString(current)
     }
@@ -244,7 +280,7 @@ constructor(
 
   suspend fun search(query: String): List<SongItem> =
     withContext(Dispatchers.IO) {
-      val addons = getAddons().filter { it.enabled }
+      val addons = getEffectiveAddons()
       val results = mutableListOf<SongItem>()
 
       for (addon in addons) {
@@ -280,7 +316,7 @@ constructor(
   suspend fun getStreamUrl(fullId: String): String? =
     withContext(Dispatchers.IO) {
       // fullId format: addon_{addonId}_{trackId}; trackId itself may contain "_".
-      val addons = getAddons().filter { it.enabled }
+      val addons = getEffectiveAddons()
       val (addon, trackId) = findAddonForFullId(fullId, addons) ?: return@withContext null
       if (trackId.isBlank()) return@withContext null
 
@@ -321,8 +357,18 @@ constructor(
     preferredAddonId: String? = null,
   ): AddonStreamResponse? =
     withContext(Dispatchers.IO) {
-      val addons = getAddons().filter { it.enabled }
-      val preferredAddon = addons.firstOrNull { it.id == preferredAddonId }
+      val addons = getEffectiveAddons()
+      val effectivePreferredId =
+        if (
+          preferredAddonId != null &&
+            addons.none { it.id == preferredAddonId } &&
+            getStoredAddons().any { it.id == preferredAddonId && isBuiltInSaavnUrl(it.url) }
+        ) {
+          BUILTIN_SAAVN_ID
+        } else {
+          preferredAddonId
+        }
+      val preferredAddon = addons.firstOrNull { it.id == effectivePreferredId }
       val selectedAddons = if (preferredAddon == null) addons else listOf(preferredAddon)
       if (selectedAddons.isEmpty()) return@withContext null
 
@@ -333,7 +379,7 @@ constructor(
           val streamUrlReq =
             "${baseUrlFor(targetAddon).removeSuffix("/")}/stream/${Uri.encode(trackId)}?quality=LOSSLESS"
           return@withContext fetchStream(streamUrlReq)
-        } else if (preferredAddonId == null) {
+        } else if (effectivePreferredId == null) {
           return@withContext null
         }
         // When another provider is explicitly selected, the original add-on
@@ -494,12 +540,16 @@ constructor(
     }
   }
 
-  private companion object {
+  companion object {
+    const val BUILTIN_SAAVN_ID = "builtin_saavn_320kbps"
+    const val BUILTIN_SAAVN_NAME = "High Quality (320kbps) Music"
+    const val BUILTIN_SAAVN_URL = "https://saavn.itsalok.in"
+
     /** How long the add-on host is left alone after it answered 429/503. */
-    const val RATE_LIMIT_COOLDOWN_MS = 2 * 60_000L
+    private const val RATE_LIMIT_COOLDOWN_MS = 2 * 60_000L
 
     /** Isolated BitChord source prefixes tried when the configured one fails. */
-    val BASE_ALTERNATIVES = listOf("", "/c", "/a")
-    val SOURCE_PREFIXES = setOf("a", "b", "c")
+    private val BASE_ALTERNATIVES = listOf("", "/c", "/a")
+    private val SOURCE_PREFIXES = setOf("a", "b", "c")
   }
 }

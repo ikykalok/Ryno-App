@@ -33,7 +33,9 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import com.ikykalok.RynoMusic.ui.utils.scrollToOnHighlight
 
 @Composable
@@ -44,35 +46,54 @@ fun Material3SettingsGroup(
   items: List<Material3SettingsItem>,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   Column(modifier = Modifier.fillMaxWidth()) {
     title?.let {
-      if (isNothing) {
-        NothingSectionHeader(
-          title = it,
-          modifier =
-            Modifier.padding(
-              bottom = if (compact) 6.dp else 10.dp,
-              top = if (compact) 4.dp else 8.dp,
-              start = 4.dp,
-              end = 4.dp,
-            ),
-        )
-      } else {
-        Text(
-          text = it.uppercase(),
-          style =
-            MaterialTheme.typography.labelLarge.copy(
-              fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-            ),
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier =
-            Modifier.padding(
-              bottom = if (compact) 4.dp else 8.dp,
-              top = if (compact) 4.dp else 8.dp,
-              start = 8.dp,
-            ),
-        )
+      when {
+        isNothing -> {
+          NothingSectionHeader(
+            title = it,
+            modifier =
+              Modifier.padding(
+                bottom = if (compact) 6.dp else 10.dp,
+                top = if (compact) 4.dp else 8.dp,
+                start = 4.dp,
+                end = 4.dp,
+              ),
+          )
+        }
+        isNotype -> {
+          Text(
+            text = it.uppercase(),
+            style =
+              com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles.sectionHeader,
+            color = notypeTokens.accentPrimary,
+            modifier =
+              Modifier.padding(
+                bottom = if (compact) 6.dp else 10.dp,
+                top = if (compact) 4.dp else 8.dp,
+                start = 8.dp,
+              ),
+          )
+        }
+        else -> {
+          Text(
+            text = it.uppercase(),
+            style =
+              MaterialTheme.typography.labelLarge.copy(
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+              ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier =
+              Modifier.padding(
+                bottom = if (compact) 4.dp else 8.dp,
+                top = if (compact) 4.dp else 8.dp,
+                start = 8.dp,
+              ),
+          )
+        }
       }
     }
 
@@ -90,6 +111,26 @@ fun Material3SettingsGroup(
             if (index < items.lastIndex) {
               NothingDottedDivider(
                 color = tokens.border,
+                modifier = Modifier.padding(horizontal = if (compact) 14.dp else 20.dp),
+              )
+            }
+          }
+        }
+      }
+    } else if (isNotype) {
+      Card(
+        modifier = Modifier.fillMaxWidth().animateContentSize(),
+        shape = RoundedCornerShape(notypeTokens.cardRadius),
+        colors = CardDefaults.cardColors(containerColor = notypeTokens.surface1),
+        border = BorderStroke(notypeTokens.borderWidth, notypeTokens.border),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+      ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          items.forEachIndexed { index, item ->
+            Material3SettingsItemRow(item = item, compact = compact, scrollState = scrollState)
+            if (index < items.lastIndex) {
+              androidx.compose.material3.HorizontalDivider(
+                color = notypeTokens.border,
                 modifier = Modifier.padding(horizontal = if (compact) 14.dp else 20.dp),
               )
             }

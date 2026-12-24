@@ -37,7 +37,9 @@ import com.ikykalok.RynoMusic.ui.player.FloatingMiniPlayer
 import com.ikykalok.RynoMusic.ui.screens.Screens
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 
 /**
  * The iOS 26 style floating navigation bar, an alternative to [AppNavigationBar].
@@ -66,13 +68,16 @@ fun AppFloatingNavBar(
 ) {
 
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   val glassConfig = LocalGlassEffectConfig.current
-  val useGlass = !isNothing && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
+  val useGlass = !isNothing && !isNotype && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
 
   val backgroundColor =
     when {
       isNothing -> tokens.surface1
+      isNotype -> notypeTokens.surface1
       useGlass -> Color.Transparent
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -90,6 +95,7 @@ fun AppFloatingNavBar(
   val selectedContentColor =
     when {
       isNothing -> tokens.textPrimary
+      isNotype -> notypeTokens.accentPrimary
       useGlass -> adaptiveTextColor
       pureBlack -> Color.White
       else -> MaterialTheme.colorScheme.primary
@@ -98,6 +104,7 @@ fun AppFloatingNavBar(
   val unselectedContentColor =
     when {
       isNothing -> tokens.textSecondary
+      isNotype -> notypeTokens.textSecondary
       useGlass -> adaptiveTextColor.copy(alpha = 0.65f)
       pureBlack -> Color.White.copy(alpha = 0.65f)
       else -> MaterialTheme.colorScheme.onSurfaceVariant
@@ -106,6 +113,7 @@ fun AppFloatingNavBar(
   val tabBarContentModifier =
     when {
       isNothing -> Modifier.border(1.dp, tokens.border, RoundedCornerShape(percent = 50))
+      isNotype -> Modifier.border(1.dp, notypeTokens.strongBorder, RoundedCornerShape(percent = 50))
       useGlass ->
         Modifier.liquidGlass(
           config = glassConfig,

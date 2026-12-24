@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ikykalok.RynoMusic.R
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
+import com.ikykalok.RynoMusic.ui.theme.notype
 import kotlin.math.roundToInt
 
 @Composable
@@ -194,6 +196,22 @@ fun SwitchPreference(
           checked = checked,
           onCheckedChange = onCheckedChange,
           enabled = isEnabled,
+        )
+      } else if (MaterialTheme.isNotypeTheme) {
+        val notypeTokens = MaterialTheme.notype
+        Switch(
+          checked = checked,
+          onCheckedChange = onCheckedChange,
+          enabled = isEnabled,
+          colors =
+            SwitchDefaults.colors(
+              checkedThumbColor = androidx.compose.ui.graphics.Color.White,
+              checkedTrackColor = notypeTokens.accentPrimary,
+              checkedBorderColor = notypeTokens.accentPrimary,
+              uncheckedThumbColor = notypeTokens.textPrimary,
+              uncheckedTrackColor = notypeTokens.panel,
+              uncheckedBorderColor = notypeTokens.strongBorder,
+            ),
         )
       } else {
         Switch(

@@ -61,8 +61,11 @@ import com.ikykalok.RynoMusic.ui.component.Material3SettingsItem
 import com.ikykalok.RynoMusic.ui.screens.Screens
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
+import com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import com.ikykalok.RynoMusic.ui.utils.backToMain
 import com.ikykalok.RynoMusic.utils.rememberPreference
 
@@ -395,7 +398,9 @@ fun SettingsScreen(
 
   val scrollState = rememberScrollState()
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   Column(
     Modifier.windowInsetsPadding(
         LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal),
@@ -408,26 +413,43 @@ fun SettingsScreen(
         LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Top),
       ),
     )
-    if (isNothing) {
-      Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 16.dp),
-      ) {
-        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(NothingRed))
+    when {
+      isNothing -> {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 16.dp),
+        ) {
+          Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(NothingRed))
+          Text(
+            text = stringResource(R.string.settings).uppercase(),
+            style = NothingTextStyles.displayHeader,
+            color = tokens.textPrimary,
+          )
+        }
+      }
+      isNotype -> {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+          modifier = Modifier.padding(start = 4.dp, top = 24.dp, bottom = 16.dp),
+        ) {
+          Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(notypeTokens.accentPrimary))
+          Text(
+            text = stringResource(R.string.settings),
+            style = NotypeTextStyles.displayHeader,
+            color = notypeTokens.textPrimary,
+          )
+        }
+      }
+      else -> {
         Text(
-          text = stringResource(R.string.settings).uppercase(),
-          style = NothingTextStyles.displayHeader,
-          color = tokens.textPrimary,
+          text = stringResource(R.string.settings),
+          style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+          color = MaterialTheme.colorScheme.onBackground,
+          modifier = Modifier.padding(start = 8.dp, top = 24.dp, bottom = 16.dp),
         )
       }
-    } else {
-      Text(
-        text = stringResource(R.string.settings),
-        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
-        color = MaterialTheme.colorScheme.onBackground,
-        modifier = Modifier.padding(start = 8.dp, top = 24.dp, bottom = 16.dp),
-      )
     }
 
     TextField(
@@ -439,9 +461,17 @@ fun SettingsScreen(
             if (isNothing) stringResource(R.string.search).uppercase()
             else stringResource(R.string.search),
           style =
-            if (isNothing) NothingTextStyles.monoTimer else MaterialTheme.typography.bodyLarge,
+            when {
+              isNothing -> NothingTextStyles.monoTimer
+              isNotype -> NotypeTextStyles.body
+              else -> MaterialTheme.typography.bodyLarge
+            },
           color =
-            if (isNothing) tokens.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
+            when {
+              isNothing -> tokens.textSecondary
+              isNotype -> notypeTokens.textSecondary
+              else -> MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
       },
       leadingIcon = {
@@ -457,13 +487,21 @@ fun SettingsScreen(
           }
         }
       },
-      shape = if (isNothing) CircleShape else RoundedCornerShape(28.dp),
+      shape = if (isNothing || isNotype) CircleShape else RoundedCornerShape(28.dp),
       colors =
         TextFieldDefaults.colors(
           focusedContainerColor =
-            if (isNothing) tokens.surface2 else TextFieldDefaults.colors().focusedContainerColor,
+            when {
+              isNothing -> tokens.surface2
+              isNotype -> notypeTokens.surface1
+              else -> TextFieldDefaults.colors().focusedContainerColor
+            },
           unfocusedContainerColor =
-            if (isNothing) tokens.surface1 else TextFieldDefaults.colors().unfocusedContainerColor,
+            when {
+              isNothing -> tokens.surface1
+              isNotype -> notypeTokens.surface1
+              else -> TextFieldDefaults.colors().unfocusedContainerColor
+            },
           focusedIndicatorColor = Color.Transparent,
           unfocusedIndicatorColor = Color.Transparent,
           disabledIndicatorColor = Color.Transparent,
@@ -471,7 +509,13 @@ fun SettingsScreen(
       modifier =
         Modifier.fillMaxWidth()
           .padding(start = 4.dp, end = 4.dp, bottom = 12.dp)
-          .then(if (isNothing) Modifier.border(1.dp, tokens.border, CircleShape) else Modifier),
+          .then(
+            when {
+              isNothing -> Modifier.border(1.dp, tokens.border, CircleShape)
+              isNotype -> Modifier.border(1.dp, notypeTokens.strongBorder, CircleShape)
+              else -> Modifier
+            },
+          ),
     )
 
     if (searchQuery.isEmpty()) {
@@ -487,26 +531,45 @@ fun SettingsScreen(
           FilterChip(
             selected = isSelected,
             onClick = { selectedCategory = category },
-            shape = if (isNothing) CircleShape else FilterChipDefaults.shape,
+            shape = if (isNothing || isNotype) CircleShape else FilterChipDefaults.shape,
             border =
-              if (isNothing) {
-                BorderStroke(1.dp, if (isSelected) tokens.textPrimary else tokens.border)
-              } else FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected),
+              when {
+                isNothing ->
+                  BorderStroke(1.dp, if (isSelected) tokens.textPrimary else tokens.border)
+                isNotype ->
+                  BorderStroke(
+                    1.dp,
+                    if (isSelected) notypeTokens.accentPrimary else notypeTokens.strongBorder,
+                  )
+                else -> FilterChipDefaults.filterChipBorder(enabled = true, selected = isSelected)
+              },
             colors =
-              if (isNothing) {
-                FilterChipDefaults.filterChipColors(
-                  containerColor = tokens.surface1,
-                  labelColor = tokens.textSecondary,
-                  selectedContainerColor = tokens.textPrimary,
-                  selectedLabelColor = tokens.canvas,
-                )
-              } else FilterChipDefaults.filterChipColors(),
+              when {
+                isNothing ->
+                  FilterChipDefaults.filterChipColors(
+                    containerColor = tokens.surface1,
+                    labelColor = tokens.textSecondary,
+                    selectedContainerColor = tokens.textPrimary,
+                    selectedLabelColor = tokens.canvas,
+                  )
+                isNotype ->
+                  FilterChipDefaults.filterChipColors(
+                    containerColor = notypeTokens.surface1,
+                    labelColor = notypeTokens.textPrimary,
+                    selectedContainerColor = notypeTokens.accentPrimary,
+                    selectedLabelColor = Color.White,
+                  )
+                else -> FilterChipDefaults.filterChipColors()
+              },
             label = {
               Text(
                 text = if (isNothing) category.label.uppercase() else category.label,
                 style =
-                  if (isNothing) NothingTextStyles.monoBadge.copy(fontSize = 11.sp)
-                  else MaterialTheme.typography.labelLarge,
+                  when {
+                    isNothing -> NothingTextStyles.monoBadge.copy(fontSize = 11.sp)
+                    isNotype -> NotypeTextStyles.label
+                    else -> MaterialTheme.typography.labelLarge
+                  },
               )
             },
           )

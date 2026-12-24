@@ -34,8 +34,8 @@ android {
     applicationId = "com.ikykalok.RynoMusic"
     minSdk = 26
     targetSdk = 36
-    versionCode = 177
-    versionName = "1.4.15"
+    versionCode = 178
+    versionName = "1.4.16"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true

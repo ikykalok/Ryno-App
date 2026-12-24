@@ -30,7 +30,9 @@ import androidx.compose.ui.unit.dp
 import com.ikykalok.RynoMusic.R
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 
 @Composable
 fun NavigationTitle(
@@ -42,7 +44,9 @@ fun NavigationTitle(
   onPlayAllClick: (() -> Unit)? = null,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -84,6 +88,16 @@ fun NavigationTitle(
           Box(modifier = Modifier.weight(1f)) {
             NothingDottedDivider(color = tokens.border)
           }
+        }
+      } else if (isNotype) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          Text(
+            text = title,
+            style = com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles.screenTitle,
+            color = notypeTokens.textPrimary,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+          )
         }
       } else {
         Text(

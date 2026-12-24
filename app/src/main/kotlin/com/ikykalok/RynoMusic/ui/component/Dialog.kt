@@ -50,7 +50,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ikykalok.RynoMusic.R
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import kotlinx.coroutines.delay
 
 @Composable
@@ -64,17 +66,34 @@ fun DefaultDialog(
   content: @Composable ColumnScope.() -> Unit,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   Dialog(
     onDismissRequest = onDismiss,
     properties = DialogProperties(usePlatformDefaultWidth = false),
   ) {
     Surface(
       modifier = Modifier.padding(24.dp),
-      shape = if (isNothing) RoundedCornerShape(24.dp) else AlertDialogDefaults.shape,
-      color = if (isNothing) tokens.surface1 else AlertDialogDefaults.containerColor,
-      border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
-      tonalElevation = if (isNothing) 0.dp else AlertDialogDefaults.TonalElevation,
+      shape =
+        when {
+          isNothing -> RoundedCornerShape(24.dp)
+          isNotype -> RoundedCornerShape(notypeTokens.cardRadius)
+          else -> AlertDialogDefaults.shape
+        },
+      color =
+        when {
+          isNothing -> tokens.surface1
+          isNotype -> notypeTokens.canvas
+          else -> AlertDialogDefaults.containerColor
+        },
+      border =
+        when {
+          isNothing -> BorderStroke(1.dp, tokens.border)
+          isNotype -> BorderStroke(1.dp, notypeTokens.strongBorder)
+          else -> null
+        },
+      tonalElevation = if (isNothing || isNotype) 0.dp else AlertDialogDefaults.TonalElevation,
       shadowElevation = 0.dp,
     ) {
       Column(horizontalAlignment = horizontalAlignment, modifier = modifier.padding(24.dp)) {

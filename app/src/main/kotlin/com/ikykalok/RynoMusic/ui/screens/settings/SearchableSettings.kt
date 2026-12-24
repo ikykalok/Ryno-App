@@ -1984,7 +1984,6 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     SearchableSetting("Buy Me a Coffee", "Support the developer", "About", "settings/about"),
     SearchableSetting("Patreon", "Support the developer on Patreon", "About", "settings/about"),
     SearchableSetting("UPI", "Support the developer via UPI", "About", "settings/about"),
-    SearchableSetting("Discord", "Join the Ryno Music community", "About", "settings/about"),
   ) +
     listOf(
         SearchableSetting(
@@ -2205,7 +2204,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         ),
         SearchableSetting(
           "High Quality (320kbps) Music",
-          "Visit 320kbps.echomusic.fun for setup guide",
+          "Built-in 320kbps high-quality streaming",
           "Extensions",
           "settings/extensions",
         ),
@@ -2386,6 +2385,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/appearance/theme",
         ),
         SearchableSetting(
+          stringResource(R.string.theme_mode_notype),
+          stringResource(R.string.theme_mode_notype_desc),
+          "Appearance",
+          "settings/appearance/theme",
+        ),
+        SearchableSetting(
           stringResource(R.string.color_palette),
           "Choose accent color for UI elements",
           "Appearance",
@@ -2553,7 +2558,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         ),
         SearchableSetting(
           "High Quality (320kbps) Music",
-          "Setup guide for 320kbps high quality extension playback",
+          "Built-in 320kbps high-quality streaming",
           "Extensions",
           "settings/extensions",
         ),

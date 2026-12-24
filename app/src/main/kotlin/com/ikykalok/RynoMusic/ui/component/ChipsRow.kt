@@ -58,7 +58,9 @@ import echo.music.iad1tya.ui.screens.OptionStats
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 
 @Composable
 fun <E> ChipsRow(
@@ -70,7 +72,9 @@ fun <E> ChipsRow(
   leading: (@Composable () -> Unit)? = null,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   Row(
     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     modifier =
@@ -92,7 +96,7 @@ fun <E> ChipsRow(
 
       val cornerRadius by
         animateDpAsState(
-          targetValue = if (isNothing) 999.dp else 12.dp,
+          targetValue = if (isNothing || isNotype) 999.dp else 12.dp,
           animationSpec =
             spring(
               dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -112,21 +116,30 @@ fun <E> ChipsRow(
         },
         selected = isSelected,
         colors =
-          if (isNothing) {
-            FilterChipDefaults.filterChipColors(
-              containerColor = tokens.surface1,
-              labelColor = tokens.textSecondary,
-              selectedContainerColor = tokens.textPrimary,
-              selectedLabelColor = tokens.canvas,
-              selectedLeadingIconColor = NothingRed,
-            )
-          } else {
-            FilterChipDefaults.filterChipColors(
-              containerColor = containerColor,
-              selectedContainerColor = MaterialTheme.colorScheme.onSurface,
-              selectedLabelColor = MaterialTheme.colorScheme.surface,
-              selectedLeadingIconColor = MaterialTheme.colorScheme.surface,
-            )
+          when {
+            isNothing ->
+              FilterChipDefaults.filterChipColors(
+                containerColor = tokens.surface1,
+                labelColor = tokens.textSecondary,
+                selectedContainerColor = tokens.textPrimary,
+                selectedLabelColor = tokens.canvas,
+                selectedLeadingIconColor = NothingRed,
+              )
+            isNotype ->
+              FilterChipDefaults.filterChipColors(
+                containerColor = notypeTokens.surface1,
+                labelColor = notypeTokens.textPrimary,
+                selectedContainerColor = notypeTokens.accentPrimary,
+                selectedLabelColor = Color.White,
+                selectedLeadingIconColor = Color.White,
+              )
+            else ->
+              FilterChipDefaults.filterChipColors(
+                containerColor = containerColor,
+                selectedContainerColor = MaterialTheme.colorScheme.onSurface,
+                selectedLabelColor = MaterialTheme.colorScheme.surface,
+                selectedLeadingIconColor = MaterialTheme.colorScheme.surface,
+              )
           },
         onClick = { onValueUpdate(value) },
         leadingIcon =
@@ -147,11 +160,17 @@ fun <E> ChipsRow(
           } else {
             null
           },
-        shape = if (isNothing) CircleShape else RoundedCornerShape(cornerRadius),
+        shape = if (isNothing || isNotype) CircleShape else RoundedCornerShape(cornerRadius),
         border =
-          if (isNothing) {
-            BorderStroke(1.dp, if (isSelected) tokens.textPrimary else tokens.border)
-          } else null,
+          when {
+            isNothing -> BorderStroke(1.dp, if (isSelected) tokens.textPrimary else tokens.border)
+            isNotype ->
+              BorderStroke(
+                1.dp,
+                if (isSelected) notypeTokens.accentPrimary else notypeTokens.border,
+              )
+            else -> null
+          },
         modifier =
           Modifier.animateContentSize(
             animationSpec =
@@ -180,7 +199,9 @@ fun <Int> ChoiceChipsRow(
   containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   var menuExpanded by remember { mutableStateOf(false) }
 
   var expandIconDegree by remember { mutableFloatStateOf(0f) }

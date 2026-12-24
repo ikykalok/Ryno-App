@@ -133,9 +133,12 @@ import com.ikykalok.RynoMusic.ui.component.liquidGlass
 import com.ikykalok.RynoMusic.ui.screens.settings.DarkMode
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
+import com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles
 import com.ikykalok.RynoMusic.ui.theme.PlayerColorExtractor
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import com.ikykalok.RynoMusic.utils.rememberEnumPreference
 import com.ikykalok.RynoMusic.utils.rememberPreference
 import kotlin.math.absoluteValue
@@ -198,7 +201,9 @@ fun MiniPlayer(
 
   if (useFloatingNavBar) {
     val isNothing = MaterialTheme.isNothingTheme
+    val isNotype = MaterialTheme.isNotypeTheme
     val tokens = MaterialTheme.nothing
+    val notypeTokens = MaterialTheme.notype
     val miniPlayerBackground by
       rememberEnumPreference(
         MiniPlayerBackgroundStyleKey,
@@ -222,6 +227,7 @@ fun MiniPlayer(
     val glassConfig = LocalGlassEffectConfig.current
     val useGlass =
       !isNothing &&
+        !isNotype &&
         (miniPlayerBackground == PlayerBackgroundStyle.LIQUID_GLASS ||
           glassConfig.isEnabledFor(GlassComponent.MINI_PLAYER)) &&
         isGlassSupported()
@@ -229,6 +235,7 @@ fun MiniPlayer(
     val bgTint =
       when {
         isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+        isNotype -> notypeTokens.surface1
         useGlass -> Color.Transparent
         pureBlack -> Color.Black
         else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -240,6 +247,10 @@ fun MiniPlayer(
           Modifier.clip(RoundedCornerShape(percent = 50))
             .background(bgTint)
             .border(1.dp, tokens.border, RoundedCornerShape(percent = 50))
+        isNotype ->
+          Modifier.clip(RoundedCornerShape(percent = 50))
+            .background(bgTint)
+            .border(1.dp, notypeTokens.strongBorder, RoundedCornerShape(percent = 50))
         useGlass ->
           Modifier.liquidGlass(
             config = glassConfig,
@@ -254,7 +265,7 @@ fun MiniPlayer(
           .fillMaxWidth()
           .height(MiniPlayerHeight)
           .padding(
-            horizontal = if (isNothing) 12.dp else 16.dp,
+            horizontal = if (isNothing || isNotype) 12.dp else 16.dp,
             vertical = if (isNothing) 0.dp else 8.dp,
           ),
       contentAlignment = Alignment.Center,
@@ -264,6 +275,7 @@ fun MiniPlayer(
         contentColor =
           when {
             isNothing -> tokens.textPrimary
+            isNotype -> notypeTokens.textPrimary
             useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
               glassConfig.textColor
             pureBlack -> androidx.compose.ui.graphics.Color.White
@@ -331,16 +343,20 @@ private fun NewMiniPlayer(
   val pureBlack = if (isFollowTheme) globalPureBlack else pureBlackMini
 
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   val glassConfig = LocalGlassEffectConfig.current
   val useGlass =
     !isNothing &&
+      !isNotype &&
       (miniPlayerBackground == PlayerBackgroundStyle.LIQUID_GLASS ||
         glassConfig.isEnabledFor(GlassComponent.MINI_PLAYER)) &&
       isGlassSupported()
   val bgTint =
     when {
       isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+      isNotype -> notypeTokens.surface1
       useGlass -> Color.Transparent
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -410,10 +426,11 @@ private fun NewMiniPlayer(
     onGradientColorsChange = onGradientColorsChange,
   )
 
-  val isDynamicBackground = !isNothing && miniPlayerBackground != PlayerBackgroundStyle.DEFAULT
+  val isDynamicBackground = !isNothing && !isNotype && miniPlayerBackground != PlayerBackgroundStyle.DEFAULT
   val backgroundColor =
     when {
       isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+      isNotype -> notypeTokens.surface1
       useGlass -> Color.Transparent
       pureBlack && useDarkTheme -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -422,6 +439,7 @@ private fun NewMiniPlayer(
   val primaryColor =
     when {
       isNothing -> tokens.textPrimary
+      isNotype -> notypeTokens.accentPrimary
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor
       isDynamicBackground && !useGlass -> androidx.compose.ui.graphics.Color.White
@@ -430,6 +448,7 @@ private fun NewMiniPlayer(
   val onPrimaryColor =
     when {
       isNothing -> tokens.canvas
+      isNotype -> Color.White
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor
       isDynamicBackground && !useGlass -> androidx.compose.ui.graphics.Color.Black
@@ -438,6 +457,7 @@ private fun NewMiniPlayer(
   val outlineColor =
     when {
       isNothing -> tokens.border
+      isNotype -> notypeTokens.strongBorder
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor.copy(alpha = 0.5f)
       isDynamicBackground && !useGlass ->
@@ -447,12 +467,18 @@ private fun NewMiniPlayer(
   val onSurfaceColor =
     when {
       isNothing -> tokens.textPrimary
+      isNotype -> notypeTokens.textPrimary
       useGlass && glassConfig.textColor != androidx.compose.ui.graphics.Color.Unspecified ->
         glassConfig.textColor
       isDynamicBackground && !useGlass -> androidx.compose.ui.graphics.Color.White
       else -> androidx.compose.material3.MaterialTheme.colorScheme.onSurface
     }
-  val errorColor = if (isNothing) NothingRed else MaterialTheme.colorScheme.error
+  val errorColor =
+    when {
+      isNothing -> NothingRed
+      isNotype -> notypeTokens.error
+      else -> MaterialTheme.colorScheme.error
+    }
 
   Box(
     modifier =
@@ -538,12 +564,16 @@ private fun NewMiniPlayer(
               }
               .border(
                 1.dp,
-                if (isNothing) tokens.border else outlineColor.copy(alpha = 0.3f),
+                when {
+                  isNothing -> tokens.border
+                  isNotype -> notypeTokens.strongBorder
+                  else -> outlineColor.copy(alpha = 0.3f)
+                },
                 shape,
               )
           },
     ) {
-      if (!isNothing) {
+      if (!isNothing && !isNotype) {
         MiniPlayerBackgroundLayer(
           style = miniPlayerBackground,
           mediaMetadata = mediaMetadata,
@@ -705,26 +735,28 @@ private fun NewMiniPlayerSongInfo(
 
   Column(modifier = modifier, verticalArrangement = Arrangement.Center) {
     val isNothing = MaterialTheme.isNothingTheme
+    val isNotype = MaterialTheme.isNotypeTheme
     mediaMetadata?.let { metadata ->
       Text(
         text = metadata.title,
         color = onSurfaceColor,
         style =
-          if (isNothing) {
-            NothingTextStyles.trackTitle.copy(
-              fontSize = 15.5.sp,
-              lineHeight = 19.sp,
-              fontWeight = FontWeight.Medium,
-            )
-          } else {
-            androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium)
+          when {
+            isNothing ->
+              NothingTextStyles.trackTitle.copy(
+                fontSize = 15.5.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Medium,
+              )
+            isNotype -> NotypeTextStyles.trackTitle.copy(fontSize = 14.5.sp)
+            else -> androidx.compose.ui.text.TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium)
           },
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier =
           Modifier.basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp),
       )
-      if (isNothing && (metadata.explicit || metadata.artists.any { it.name.isNotBlank() })) {
+      if ((isNothing || isNotype) && (metadata.explicit || metadata.artists.any { it.name.isNotBlank() })) {
         Spacer(modifier = Modifier.height(3.dp))
       }
       Row(
@@ -736,11 +768,17 @@ private fun NewMiniPlayerSongInfo(
           Text(
             text = metadata.artists.joinToString { it.name },
             color =
-              if (isNothing) MaterialTheme.nothing.textSecondary
-              else onSurfaceColor.copy(alpha = 0.7f),
+              when {
+                isNothing -> MaterialTheme.nothing.textSecondary
+                isNotype -> MaterialTheme.notype.textSecondary
+                else -> onSurfaceColor.copy(alpha = 0.7f)
+              },
             style =
-              if (isNothing) NothingTextStyles.meta.copy(fontSize = 12.5.sp, lineHeight = 16.sp)
-              else androidx.compose.ui.text.TextStyle(fontSize = 12.sp),
+              when {
+                isNothing -> NothingTextStyles.meta.copy(fontSize = 12.5.sp, lineHeight = 16.sp)
+                isNotype -> NotypeTextStyles.body.copy(fontSize = 12.sp)
+                else -> androidx.compose.ui.text.TextStyle(fontSize = 12.sp)
+              },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier =
@@ -785,16 +823,20 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
   val isFollowTheme = miniPlayerBackground == PlayerBackgroundStyle.DEFAULT
   val pureBlack = if (isFollowTheme) globalPureBlack else pureBlackMini
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   val glassConfig = LocalGlassEffectConfig.current
   val useGlass =
     !isNothing &&
+      !isNotype &&
       (miniPlayerBackground == PlayerBackgroundStyle.LIQUID_GLASS ||
         glassConfig.isEnabledFor(GlassComponent.MINI_PLAYER)) &&
       isGlassSupported()
   val bgTint =
     when {
       isNothing -> if (tokens.isDark) tokens.canvas else tokens.surface1
+      isNotype -> notypeTokens.surface1
       useGlass -> Color.Transparent
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
@@ -869,19 +911,26 @@ private fun LegacyMiniPlayer(progressState: ProgressState, modifier: Modifier = 
         .background(
           when {
             isNothing -> tokens.surface1
+            isNotype -> notypeTokens.surface1
             pureBlack && isSystemInDarkTheme() -> Color.Black
             else -> MaterialTheme.colorScheme.surfaceContainer
           },
         )
         .then(
-          if (isNothing) {
-            Modifier.border(
-              1.dp,
-              tokens.border,
-              RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-            )
-          } else {
-            Modifier
+          when {
+            isNothing ->
+              Modifier.border(
+                1.dp,
+                tokens.border,
+                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+              )
+            isNotype ->
+              Modifier.border(
+                1.dp,
+                notypeTokens.strongBorder,
+                RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+              )
+            else -> Modifier
           },
         )
         .let { baseModifier ->

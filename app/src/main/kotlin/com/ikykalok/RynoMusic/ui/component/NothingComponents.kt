@@ -559,6 +559,25 @@ fun EchoSwitch(
       modifier = modifier,
       enabled = enabled,
     )
+  } else if (com.ikykalok.RynoMusic.ui.theme.LocalIsNotypeTheme.current) {
+    val notypeTokens = com.ikykalok.RynoMusic.ui.theme.LocalNotypeTokens.current
+    androidx.compose.material3.Switch(
+      checked = checked,
+      onCheckedChange = onCheckedChange,
+      modifier = modifier,
+      enabled = enabled,
+      thumbContent = thumbContent,
+      colors =
+        colors
+          ?: androidx.compose.material3.SwitchDefaults.colors(
+            checkedThumbColor = Color.White,
+            checkedTrackColor = notypeTokens.accentPrimary,
+            checkedBorderColor = notypeTokens.accentPrimary,
+            uncheckedThumbColor = notypeTokens.textPrimary,
+            uncheckedTrackColor = notypeTokens.panel,
+            uncheckedBorderColor = notypeTokens.strongBorder,
+          ),
+    )
   } else {
     androidx.compose.material3.Switch(
       checked = checked,

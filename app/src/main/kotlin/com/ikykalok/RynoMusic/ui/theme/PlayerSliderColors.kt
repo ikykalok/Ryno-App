@@ -15,6 +15,20 @@ object PlayerSliderColors {
     playerBackground: PlayerBackgroundStyle,
     useDarkTheme: Boolean,
   ): SliderColors {
+    if (MaterialTheme.isNotypeTheme) {
+      val tokens = MaterialTheme.notype
+      return SliderDefaults.colors(
+        activeTrackColor = tokens.accentPrimary,
+        activeTickColor = tokens.accentPrimary,
+        inactiveTickColor = tokens.textMuted,
+        thumbColor = tokens.accentPrimary,
+        inactiveTrackColor = tokens.textPrimary.copy(alpha = 0.2f),
+        disabledActiveTrackColor = tokens.accentPrimary,
+        disabledInactiveTrackColor = tokens.textPrimary.copy(alpha = 0.14f),
+        disabledThumbColor = tokens.accentPrimary,
+      )
+    }
+
     if (MaterialTheme.isNothingTheme) {
       val tokens = MaterialTheme.nothing
       return SliderDefaults.colors(

@@ -35,7 +35,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 
 val LocalMenuState = compositionLocalOf { MenuState() }
 
@@ -123,11 +125,22 @@ fun BottomSheetMenu(
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
 
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
-  val resolvedBackground = if (isNothing) tokens.surface1 else background
+  val notypeTokens = MaterialTheme.notype
+  val resolvedBackground =
+    when {
+      isNothing -> tokens.surface1
+      isNotype -> notypeTokens.canvas
+      else -> background
+    }
   val sheetShape =
-    if (isNothing) RoundedCornerShape(topStart = tokens.sheetRadius, topEnd = tokens.sheetRadius)
-    else BottomSheetDefaults.ExpandedShape
+    when {
+      isNothing -> RoundedCornerShape(topStart = tokens.sheetRadius, topEnd = tokens.sheetRadius)
+      isNotype ->
+        RoundedCornerShape(topStart = notypeTokens.sheetRadius, topEnd = notypeTokens.sheetRadius)
+      else -> BottomSheetDefaults.ExpandedShape
+    }
 
   AnimatedBottomSheet(
     isVisible = state.isVisible,
@@ -138,7 +151,12 @@ fun BottomSheetMenu(
     sheetState = sheetState,
     shape = sheetShape,
     containerColor = resolvedBackground,
-    contentColor = if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+    contentColor =
+      when {
+        isNothing -> tokens.textPrimary
+        isNotype -> notypeTokens.textPrimary
+        else -> MaterialTheme.colorScheme.onSurface
+      },
     dragHandle = {
       Box(
         modifier =

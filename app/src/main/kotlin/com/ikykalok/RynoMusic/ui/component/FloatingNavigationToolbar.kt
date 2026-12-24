@@ -86,8 +86,11 @@ import echo.music.iad1tya.constants.NavigationBarHeight
 import com.ikykalok.RynoMusic.ui.screens.Screens
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
+import com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,10 +124,13 @@ fun FloatingNavigationToolbar(
   onItemClick: (Screens, Boolean) -> Unit,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   val toolbarContainerColor =
     when {
       isNothing -> tokens.surface1
+      isNotype -> notypeTokens.surface1
       pureBlack -> Color.Black
       else -> MaterialTheme.colorScheme.surfaceContainerHigh
     }
@@ -133,9 +139,14 @@ fun FloatingNavigationToolbar(
       toolbarContainerColor = androidx.compose.ui.graphics.Color.Transparent,
     )
 
-  val outlineColor = if (isNothing) tokens.border else MaterialTheme.colorScheme.outline
+  val outlineColor =
+    when {
+      isNothing -> tokens.border
+      isNotype -> notypeTokens.strongBorder
+      else -> MaterialTheme.colorScheme.outline
+    }
   val glassConfig = LocalGlassEffectConfig.current
-  val useGlass = !isNothing && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
+  val useGlass = !isNothing && !isNotype && glassConfig.isEnabledFor(GlassComponent.NAV_BAR)
 
   val toolbarModifier =
     if (useGlass) {
@@ -154,7 +165,11 @@ fun FloatingNavigationToolbar(
       }
       .border(
         1.dp,
-        if (isNothing) tokens.border else outlineColor.copy(alpha = 0.3f),
+        when {
+          isNothing -> tokens.border
+          isNotype -> notypeTokens.strongBorder
+          else -> outlineColor.copy(alpha = 0.3f)
+        },
         androidx.compose.foundation.shape.RoundedCornerShape(percent = 50),
       )
 
@@ -352,13 +367,19 @@ fun FloatingToolbarOverflowMenuButton(
 
     if (showSheet) {
       val isNothingSheet = MaterialTheme.isNothingTheme
+      val isNotypeSheet = MaterialTheme.isNotypeTheme
       val sheetTokens = MaterialTheme.nothing
+      val notypeSheetTokens = MaterialTheme.notype
       ModalBottomSheet(
         onDismissRequest = { showSheet = false },
         sheetState = sheetState,
         dragHandle = { BottomSheetDefaults.DragHandle() },
         containerColor =
-          if (isNothingSheet) sheetTokens.surface1 else MaterialTheme.colorScheme.surfaceContainer,
+          when {
+            isNothingSheet -> sheetTokens.surface1
+            isNotypeSheet -> notypeSheetTokens.canvas
+            else -> MaterialTheme.colorScheme.surfaceContainer
+          },
       ) {
         Column(
           modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 32.dp),
@@ -369,16 +390,21 @@ fun FloatingToolbarOverflowMenuButton(
               if (isNothingSheet) stringResource(R.string.more_options).uppercase()
               else stringResource(R.string.more_options),
             style =
-              if (isNothingSheet) {
-                NothingTextStyles.sectionHeader.copy(fontSize = 16.sp)
-              } else {
-                MaterialTheme.typography.headlineSmall.copy(
-                  fontWeight = FontWeight.Bold,
-                  letterSpacing = 0.5.sp,
-                )
+              when {
+                isNothingSheet -> NothingTextStyles.sectionHeader.copy(fontSize = 16.sp)
+                isNotypeSheet -> NotypeTextStyles.screenTitle
+                else ->
+                  MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp,
+                  )
               },
             color =
-              if (isNothingSheet) sheetTokens.textPrimary else MaterialTheme.colorScheme.onSurface,
+              when {
+                isNothingSheet -> sheetTokens.textPrimary
+                isNotypeSheet -> notypeSheetTokens.textPrimary
+                else -> MaterialTheme.colorScheme.onSurface
+              },
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
           )
@@ -624,6 +650,7 @@ private fun FloatingNavigationToolbarItem(
 private fun floatingToolbarContainerColor(pureBlack: Boolean): Color {
   return when {
     MaterialTheme.isNothingTheme -> MaterialTheme.nothing.surface1
+    MaterialTheme.isNotypeTheme -> MaterialTheme.notype.surface1
     pureBlack -> Color.Black
     else -> MaterialTheme.colorScheme.surfaceContainer
   }
@@ -631,32 +658,47 @@ private fun floatingToolbarContainerColor(pureBlack: Boolean): Color {
 
 @Composable
 private fun floatingToolbarFabContainerColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.surface2
-  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.surface2
+    MaterialTheme.isNotypeTheme -> MaterialTheme.notype.panel
+    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  }
 }
 
 @Composable
 private fun floatingToolbarFabContentColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textPrimary
-  else MaterialTheme.colorScheme.onSurface
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.textPrimary
+    MaterialTheme.isNotypeTheme -> MaterialTheme.notype.textPrimary
+    else -> MaterialTheme.colorScheme.onSurface
+  }
 }
 
 @Composable
 private fun floatingToolbarSelectedItemContainerColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.surface2
-  else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.surface2
+    MaterialTheme.isNotypeTheme -> MaterialTheme.notype.textPrimary
+    else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+  }
 }
 
 @Composable
 private fun floatingToolbarSelectedItemContentColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textPrimary
-  else MaterialTheme.colorScheme.onSurface
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.textPrimary
+    MaterialTheme.isNotypeTheme -> MaterialTheme.notype.surface1
+    else -> MaterialTheme.colorScheme.onSurface
+  }
 }
 
 @Composable
 private fun floatingToolbarItemContentColor(pureBlack: Boolean): Color {
-  return if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textSecondary
-  else MaterialTheme.colorScheme.onSurfaceVariant
+  return when {
+    MaterialTheme.isNothingTheme -> MaterialTheme.nothing.textSecondary
+    MaterialTheme.isNotypeTheme -> MaterialTheme.notype.textSecondary
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+  }
 }
 
 @Composable

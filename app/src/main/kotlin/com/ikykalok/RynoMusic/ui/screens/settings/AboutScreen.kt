@@ -2,9 +2,6 @@
 
 package com.ikykalok.RynoMusic.ui.screens.settings
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -53,20 +50,6 @@ fun AboutScreen(
   highlightKey: String? = null
 ) {
   val context = LocalContext.current
-
-  val openTelegram: () -> Unit = {
-    try {
-      val tgIntent =
-        Intent(Intent.ACTION_VIEW, Uri.parse("tg://resolve?domain=Tero_music1")).apply {
-          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-      context.startActivity(tgIntent)
-    } catch (_: ActivityNotFoundException) {
-      context.safeOpenUri("https://t.me/Tero_music1")
-    } catch (_: Exception) {
-      context.safeOpenUri("https://t.me/Tero_music1")
-    }
-  }
 
   Scaffold(
     modifier = Modifier.fillMaxSize(),
@@ -214,47 +197,6 @@ fun AboutScreen(
             )
         )
       }
-
-      item {
-        Material3SettingsGroup(
-          title = "Community",
-          items =
-            listOf(
-              Material3SettingsItem(
-                icon = painterResource(R.drawable.ic_telegram_new),
-                title = { Text("Telegram") },
-                description = { Text("t.me/Tero_music1") },
-                onClick = openTelegram
-              )
-            )
-        )
-      }
-
-      /* item {
-          AboutSectionCard(title = "App") {
-              AboutActionRow(
-                  icon = painterResource(R.drawable.github),
-                  title = "GitHub",
-                  subtitle = "ikykalok/Ryno-App",
-                  onClick = { uriHandler.openUri("https://github.com/ikykalok/Ryno-App") },
-              )
-              AboutDivider()
-              AboutActionRow(
-                  icon = painterResource(R.drawable.ic_discord_new),
-                  title = "Discord",
-                  subtitle = "discord.gg/EcfV3AxH5c",
-                  onClick = { uriHandler.openUri("https://discord.gg/EcfV3AxH5c") },
-              )
-              AboutDivider()
-              AboutActionRow(
-                  icon = painterResource(R.drawable.ic_telegram_new),
-                  title = "Telegram",
-                  subtitle = "t.me/EchoMusicApp",
-                  onClick = { uriHandler.openUri("https://t.me/EchoMusicApp") },
-              )
-          }
-      } */
-
     }
   }
 }

@@ -24,6 +24,7 @@ import androidx.navigation.navArgument
 import com.music.innertube.pages.PodcastPage
 import echo.music.iad1tya.constants.DarkModeKey
 import echo.music.iad1tya.constants.IsNothingThemeKey
+import echo.music.iad1tya.constants.IsNotypeThemeKey
 import echo.music.iad1tya.constants.PureBlackKey
 import com.ikykalok.RynoMusic.echomusic.changelog.ChangelogScreen
 import com.ikykalok.RynoMusic.echomusic.commitscreen.CommitScreen
@@ -93,14 +94,15 @@ fun NavGraphBuilder.navigationBuilder(
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
     val isNothingTheme by rememberPreference(IsNothingThemeKey, defaultValue = false)
+    val isNotypeTheme by rememberPreference(IsNotypeThemeKey, defaultValue = false)
     val isSystemInDarkTheme = isSystemInDarkTheme()
     val useDarkTheme =
       remember(darkTheme, isSystemInDarkTheme) {
         if (darkTheme == DarkMode.AUTO) isSystemInDarkTheme else darkTheme == DarkMode.ON
       }
     val pureBlack =
-      remember(pureBlackEnabled, useDarkTheme, isNothingTheme) {
-        !isNothingTheme && pureBlackEnabled && useDarkTheme
+      remember(pureBlackEnabled, useDarkTheme, isNothingTheme, isNotypeTheme) {
+        !isNothingTheme && !isNotypeTheme && pureBlackEnabled && useDarkTheme
       }
     SearchScreen(navController = navController, pureBlack = pureBlack)
   }

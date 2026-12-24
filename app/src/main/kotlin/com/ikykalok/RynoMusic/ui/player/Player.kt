@@ -245,10 +245,14 @@ import com.ikykalok.RynoMusic.ui.screens.settings.DarkMode
 import com.ikykalok.RynoMusic.ui.theme.NothingFonts
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
+import com.ikykalok.RynoMusic.ui.theme.NotypeFonts
+import com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles
 import com.ikykalok.RynoMusic.ui.theme.PlayerColorExtractor
 import com.ikykalok.RynoMusic.ui.theme.PlayerSliderColors
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import com.ikykalok.RynoMusic.ui.utils.ShowMediaInfo
 import com.ikykalok.RynoMusic.ui.utils.ShowOffsetDialog
 import com.ikykalok.RynoMusic.utils.PodcastProgress
@@ -358,22 +362,26 @@ fun BottomSheetPlayer(
   val isLocalMedia = mediaMetadata?.id?.isLocalMediaId() == true
 
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val nothingTokens = MaterialTheme.nothing
+  val notypeTokens = MaterialTheme.notype
   val playerBackgroundPref by
     rememberEnumPreference(
       key = PlayerBackgroundStyleKey,
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
-  val playerBackground = if (isNothing) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
+  val playerBackground =
+    if (isNothing || isNotype) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
   val playerButtonsStyle by
     rememberEnumPreference(key = PlayerButtonsStyleKey, defaultValue = PlayerButtonsStyle.DEFAULT)
 
   val isSystemInDarkTheme = isSystemInDarkTheme()
   val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
   val useDarkTheme =
-    remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark) {
+    remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark, isNotype, notypeTokens.isDark) {
       when {
         isNothing -> nothingTokens.isDark
+        isNotype -> notypeTokens.isDark
         darkTheme == DarkMode.AUTO -> isSystemInDarkTheme
         else -> darkTheme == DarkMode.ON
       }
@@ -382,22 +390,24 @@ fun BottomSheetPlayer(
   val dataSaverEnabled by
     rememberPreference(key = echo.music.iad1tya.constants.DataSaverEnabledKey, defaultValue = false)
   val enableCanvasPref by rememberPreference(CanvasThumbnailAnimationKey, defaultValue = false)
-  val enableCanvas = if (dataSaverEnabled || isEpisode || isNothing) false else enableCanvasPref
+  val enableCanvas =
+    if (dataSaverEnabled || isEpisode || isNothing || isNotype) false else enableCanvasPref
 
   val shouldUseDarkButtonColors =
-    remember(playerBackground, useDarkTheme, isNothing, nothingTokens.isDark) {
-      if (isNothing) {
-        nothingTokens.isDark
-      } else {
-        when (playerBackground) {
-          PlayerBackgroundStyle.BLUR,
-          PlayerBackgroundStyle.GRADIENT,
-          PlayerBackgroundStyle.GLOW_ANIMATED,
-          PlayerBackgroundStyle.APPLE_MUSIC,
-          PlayerBackgroundStyle.LIVE_MESH,
-          PlayerBackgroundStyle.LIQUID_GLASS -> true
-          PlayerBackgroundStyle.DEFAULT -> useDarkTheme
-        }
+    remember(playerBackground, useDarkTheme, isNothing, nothingTokens.isDark, isNotype, notypeTokens.isDark) {
+      when {
+        isNothing -> nothingTokens.isDark
+        isNotype -> notypeTokens.isDark
+        else ->
+          when (playerBackground) {
+            PlayerBackgroundStyle.BLUR,
+            PlayerBackgroundStyle.GRADIENT,
+            PlayerBackgroundStyle.GLOW_ANIMATED,
+            PlayerBackgroundStyle.APPLE_MUSIC,
+            PlayerBackgroundStyle.LIVE_MESH,
+            PlayerBackgroundStyle.LIQUID_GLASS -> true
+            PlayerBackgroundStyle.DEFAULT -> useDarkTheme
+          }
       }
     }
   val isPlaying by playerConnection.isPlaying.collectAsState()
@@ -496,6 +506,8 @@ fun BottomSheetPlayer(
       val isLocal = mediaMetadata?.id?.isLocalMediaId() == true
       if (isNothing) {
         insetsController.isAppearanceLightStatusBars = !nothingTokens.isDark
+      } else if (isNotype) {
+        insetsController.isAppearanceLightStatusBars = !notypeTokens.isDark
       } else if (
         isLocal ||
           playerBackground in
@@ -528,6 +540,7 @@ fun BottomSheetPlayer(
   val onBackgroundColor =
     when {
       isNothing -> nothingTokens.textPrimary
+      isNotype -> notypeTokens.textPrimary
       playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.secondary
       else -> MaterialTheme.colorScheme.onSurface
     }
@@ -839,6 +852,7 @@ fun BottomSheetPlayer(
       targetValue =
         when {
           isNothing -> nothingTokens.textPrimary
+          isNotype -> notypeTokens.textPrimary
           isLocalMedia -> Color.White
           playerBackground == PlayerBackgroundStyle.DEFAULT ->
             MaterialTheme.colorScheme.onBackground
@@ -852,6 +866,7 @@ fun BottomSheetPlayer(
       targetValue =
         when {
           isNothing -> nothingTokens.canvas
+          isNotype -> notypeTokens.canvas
           isLocalMedia -> Color.Black
           playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surface
           else -> Color.Black
@@ -984,6 +999,7 @@ fun BottomSheetPlayer(
   val (textButtonColor, iconButtonColor) =
     when {
       isNothing -> Pair(nothingTokens.textPrimary, nothingTokens.canvas)
+      isNotype -> Pair(notypeTokens.textPrimary, Color.White)
       isLocalMedia ||
         playerBackground == PlayerBackgroundStyle.BLUR ||
         playerBackground == PlayerBackgroundStyle.GRADIENT ||
@@ -1014,6 +1030,7 @@ fun BottomSheetPlayer(
   val (sideButtonContainerColor, sideButtonContentColor) =
     when {
       isNothing -> Pair(nothingTokens.surface1, nothingTokens.textPrimary)
+      isNotype -> Pair(notypeTokens.surface1, notypeTokens.textPrimary)
       playerButtonsStyle == PlayerButtonsStyle.DEFAULT ->
         Pair(Color.White.copy(alpha = 0.2f), Color.White)
       playerButtonsStyle == PlayerButtonsStyle.PRIMARY ->
@@ -1243,6 +1260,7 @@ fun BottomSheetPlayer(
   val bottomSheetBackgroundColor =
     when {
       isNothing -> nothingTokens.canvas
+      isNotype -> notypeTokens.canvas
       isLocalMedia -> Color.Black
       playerBackground in
         listOf(
@@ -1267,7 +1285,7 @@ fun BottomSheetPlayer(
         mediaMetadata?.thumbnailUrl
           ?: playerConnection.player.currentMediaItem?.mediaMetadata?.artworkUri?.toString()
       Box(modifier = Modifier.fillMaxSize().background(bottomSheetBackgroundColor)) {
-        if (!isNothing) {
+        if (!isNothing && !isNotype) {
           when (playerBackground) {
             PlayerBackgroundStyle.BLUR -> {
               AnimatedContent(
@@ -1940,18 +1958,24 @@ fun BottomSheetPlayer(
             Text(
               text = title,
               style =
-                if (isNothing) {
-                  NothingTextStyles.trackTitle.copy(
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                  )
-                } else {
-                  MaterialTheme.typography.titleLarge
+                when {
+                  isNothing ->
+                    NothingTextStyles.trackTitle.copy(
+                      fontSize = 22.sp,
+                      fontWeight = FontWeight.Bold,
+                    )
+                  isNotype -> NotypeTextStyles.screenTitle.copy(fontSize = 22.sp)
+                  else -> MaterialTheme.typography.titleLarge
                 },
-              fontWeight = FontWeight.Bold,
+              fontWeight = if (isNotype) FontWeight.Normal else FontWeight.Bold,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-              color = if (isNothing) nothingTokens.textPrimary else TextBackgroundColor,
+              color =
+                when {
+                  isNothing -> nothingTokens.textPrimary
+                  isNotype -> notypeTokens.textPrimary
+                  else -> TextBackgroundColor
+                },
               modifier =
                 Modifier.basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp)
                   .combinedClickable(
@@ -2131,10 +2155,24 @@ fun BottomSheetPlayer(
             }
 
           val middleShape = if (isNothing) CircleShape else RoundedCornerShape(3.dp)
-          val actionButtonBg = if (isNothing) nothingTokens.surface1 else textButtonColor
-          val actionButtonFg = if (isNothing) nothingTokens.textPrimary else iconButtonColor
+          val actionButtonBg =
+            when {
+              isNothing -> nothingTokens.surface1
+              isNotype -> notypeTokens.surface1
+              else -> textButtonColor
+            }
+          val actionButtonFg =
+            when {
+              isNothing -> nothingTokens.textPrimary
+              isNotype -> notypeTokens.textPrimary
+              else -> iconButtonColor
+            }
           val actionBorderModifier =
-            if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+            when {
+              isNothing -> Modifier.border(1.dp, nothingTokens.border, CircleShape)
+              isNotype -> Modifier.border(1.dp, notypeTokens.strongBorder, CircleShape)
+              else -> Modifier
+            }
 
           Row(
             horizontalArrangement = Arrangement.spacedBy(if (isNothing) 8.dp else 6.dp),
@@ -3234,11 +3272,15 @@ fun BottomSheetPlayer(
                 else -> mainButtonSize
               }
             val mainButtonSquircle =
-              if (isNothing) CircleShape
+              if (isNothing || isNotype) CircleShape
               else RoundedCornerShape(if (showSeekButtons) 18.dp else 26.dp)
-            val seekButtonSquircle = if (isNothing) CircleShape else RoundedCornerShape(15.dp)
+            val seekButtonSquircle = if (isNothing || isNotype) CircleShape else RoundedCornerShape(15.dp)
             val nothingSideBorder =
-              if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+              when {
+                isNothing -> Modifier.border(1.dp, nothingTokens.border, CircleShape)
+                isNotype -> Modifier.border(1.dp, notypeTokens.strongBorder, CircleShape)
+                else -> Modifier
+              }
 
             Row(
               horizontalArrangement =
@@ -3341,7 +3383,7 @@ fun BottomSheetPlayer(
                   }
                 },
                 shape =
-                  if (!isNothing && wavyPlayPause && cookieIndent > 0f)
+                  if (!isNothing && !isNotype && wavyPlayPause && cookieIndent > 0f)
                     WavyShape(9, cookieIndent, rotation)
                   else mainButtonSquircle,
                 interactionSource = playPauseInteractionSource,
@@ -3353,10 +3395,12 @@ fun BottomSheetPlayer(
                 modifier =
                   Modifier.size(mainButtonSize)
                     .then(
-                      if (isNothing && effectiveIsPlaying) {
-                        Modifier.border(2.dp, NothingRed, CircleShape).padding(3.dp)
-                      } else {
-                        Modifier
+                      when {
+                        isNothing && effectiveIsPlaying ->
+                          Modifier.border(2.dp, NothingRed, CircleShape).padding(3.dp)
+                        isNotype && effectiveIsPlaying ->
+                          Modifier.border(2.dp, notypeTokens.accentPrimary, CircleShape).padding(3.dp)
+                        else -> Modifier
                       },
                     )
                     .graphicsLayer {
@@ -4250,13 +4294,39 @@ fun PlayerTopPill(
     )
 
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
-  val selectedBgColor = if (isNothing) tokens.surface2 else Color.Transparent
-  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
+  val notypeTokens = MaterialTheme.notype
+  val pillContainerColor =
+    when {
+      isNothing -> tokens.surface1
+      isNotype -> notypeTokens.surface1
+      else -> Color.Transparent
+    }
+  val pillBorderColor =
+    when {
+      isNothing -> tokens.border
+      isNotype -> notypeTokens.strongBorder
+      else -> contentColor.copy(alpha = 0.28f)
+    }
+  val selectedBgColor =
+    when {
+      isNothing -> tokens.surface2
+      isNotype -> notypeTokens.panel
+      else -> Color.Transparent
+    }
+  val effectiveContentColor =
+    when {
+      isNothing -> tokens.textPrimary
+      isNotype -> notypeTokens.textPrimary
+      else -> contentColor
+    }
   val unselectedContentColor =
-    if (isNothing) tokens.textSecondary else contentColor.copy(alpha = 0.65f)
+    when {
+      isNothing -> tokens.textSecondary
+      isNotype -> notypeTokens.textSecondary
+      else -> contentColor.copy(alpha = 0.65f)
+    }
 
   Surface(
     shape = CircleShape,
@@ -4427,10 +4497,27 @@ private fun BestPartPill(
   val database = LocalDatabase.current
   val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
-  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
+  val notypeTokens = MaterialTheme.notype
+  val pillContainerColor =
+    when {
+      isNothing -> tokens.surface1
+      isNotype -> notypeTokens.surface1
+      else -> Color.Transparent
+    }
+  val pillBorderColor =
+    when {
+      isNothing -> tokens.border
+      isNotype -> notypeTokens.strongBorder
+      else -> contentColor.copy(alpha = 0.28f)
+    }
+  val effectiveContentColor =
+    when {
+      isNothing -> tokens.textPrimary
+      isNotype -> notypeTokens.textPrimary
+      else -> contentColor
+    }
 
   var bestPartMs by remember(songId) { mutableStateOf<Long?>(null) }
   LaunchedEffect(songId, durationMs, isLocal) {

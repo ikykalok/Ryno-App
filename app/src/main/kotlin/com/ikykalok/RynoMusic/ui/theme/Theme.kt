@@ -36,6 +36,7 @@ fun echomusicTheme(
   pureBlack: Boolean = false,
   isMonochrome: Boolean = false,
   isNothingTheme: Boolean = false,
+  isNotypeTheme: Boolean = false,
   themeColor: Color = DefaultThemeColor,
   content: @Composable () -> Unit,
 ) {
@@ -67,36 +68,41 @@ fun echomusicTheme(
     }
 
   val useSystemDynamicColor =
-    !isNothingTheme &&
+    !isNotypeTheme &&
+      !isNothingTheme &&
       !isMonochrome &&
       (themeColor == DefaultThemeColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
 
   val baseColorScheme =
-    if (isNothingTheme) {
-      remember(darkTheme) { nothingColorScheme(darkTheme) }
-    } else if (isMonochrome) {
-      val dynamicMono =
+    when {
+      isNotypeTheme -> remember(darkTheme) { notypeColorScheme(darkTheme) }
+      isNothingTheme -> remember(darkTheme) { nothingColorScheme(darkTheme) }
+      isMonochrome -> {
+        val dynamicMono =
+          rememberDynamicColorScheme(
+            seedColor = Color(0xFF808080),
+            isDark = darkTheme,
+            specVersion = ColorSpec.SpecVersion.SPEC_2025,
+            style = PaletteStyle.Monochrome,
+          )
+        remember(dynamicMono) { dynamicMono.toGrayscaleColorScheme() }
+      }
+      useSystemDynamicColor -> {
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+      }
+      else -> {
         rememberDynamicColorScheme(
-          seedColor = Color(0xFF808080),
+          seedColor = themeColor,
           isDark = darkTheme,
           specVersion = ColorSpec.SpecVersion.SPEC_2025,
-          style = PaletteStyle.Monochrome,
+          style = PaletteStyle.TonalSpot,
         )
-      remember(dynamicMono) { dynamicMono.toGrayscaleColorScheme() }
-    } else if (useSystemDynamicColor) {
-      if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } else {
-      rememberDynamicColorScheme(
-        seedColor = themeColor,
-        isDark = darkTheme,
-        specVersion = ColorSpec.SpecVersion.SPEC_2025,
-        style = PaletteStyle.TonalSpot,
-      )
+      }
     }
 
   val colorScheme =
-    remember(baseColorScheme, pureBlack, darkTheme, isMonochrome, isNothingTheme) {
-      if (!isNothingTheme && darkTheme && pureBlack) {
+    remember(baseColorScheme, pureBlack, darkTheme, isMonochrome, isNothingTheme, isNotypeTheme) {
+      if (!isNothingTheme && !isNotypeTheme && darkTheme && pureBlack) {
         baseColorScheme.pureBlack(true)
       } else {
         baseColorScheme
@@ -108,23 +114,35 @@ fun echomusicTheme(
       if (darkTheme) NothingDarkTokens else NothingLightTokens
     }
 
+  val notypeTokens =
+    remember(darkTheme) {
+      if (darkTheme) NotypeDarkTokens else NotypeLightTokens
+    }
+
   val activeTypography =
-    remember(isNothingTheme, brandFont) {
-      if (isNothingTheme) nothingTypography() else getTypography(brandFont)
+    remember(isNothingTheme, isNotypeTheme, brandFont) {
+      when {
+        isNotypeTheme -> notypeTypography()
+        isNothingTheme -> nothingTypography()
+        else -> getTypography(brandFont)
+      }
     }
 
   val activeShapes =
-    if (isNothingTheme) {
-      remember { nothingShapes() }
-    } else {
-      MaterialTheme.shapes.copy(
-        extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-      )
+    when {
+      isNotypeTheme -> remember { notypeShapes() }
+      isNothingTheme -> remember { nothingShapes() }
+      else ->
+        MaterialTheme.shapes.copy(
+          extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+        )
     }
 
   CompositionLocalProvider(
     LocalIsNothingTheme provides isNothingTheme,
     LocalNothingTokens provides nothingTokens,
+    LocalIsNotypeTheme provides isNotypeTheme,
+    LocalNotypeTokens provides notypeTokens,
   ) {
     MaterialTheme(
       colorScheme = colorScheme,

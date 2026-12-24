@@ -1,12 +1,11 @@
-# Ryno Music v1.4.15
+# Ryno Music v1.4.16
 
-A fast, clean, and modern Material 3 YouTube Music client for Android.
+A fast, ad-free Material 3 YouTube Music & high-fidelity audio player for Android.
 
-## What's New in v1.4.15
-- **58 New Uncropped Square App Icons:** Replaced all previous alternate icons with a brand-new curated collection of **58 uncropped 1:1 square launcher icons**, each with a custom name, short description, edge-matched adaptive icon background, and crisp high-density mipmaps (`mdpi` through `xxxhdpi`).
-- **Default Ryno Music Icon Preserved:** Keeps the official Ryno Music default launcher icon and in-app circular logo completely intact.
-- **Upgrade-Safe Icon Switcher:** Automatically falls back to the Default Ryno Music icon if a previous alternate icon was selected on `v1.4.14`, ensuring the app icon never disappears from your launcher.
-- **Smooth Icon Picker UI:** Fast off-main-thread preview decoding for all 59 icons (Default + 58 new icons) with zero scroll lag.
+## What's New in v1.4.16
+- **New NoType Theme:** Added a brand-new **NoType** theme under `Theme & Colours` featuring warm ivory paper (`#EFEADF`), fjord green (`#034F46`) accents, bundled `Special Elite`, `Courier Prime`, and `EB Garamond` typography, crisp hairline borders across the app, and locked Dynamic palette protection.
+- **Built-In High Quality (320kbps) Music Server:** Integrated `High Quality (320kbps) Music` directly into **Extension Sources** as a permanent On/Off toggle backed by `https://saavn.itsalok.in` with automatic deduplication and zero manual setup.
+- **Cleaner About Screen:** Removed the discontinued Community section while keeping all developer, website, and support links intact.
 
 ## Install / Update Note
-- Seamless in-place upgrade over **v1.4.14** (`versionCode 177`) signed with the permanent official release certificate — no uninstall required.
+- Seamless in-place upgrade over **v1.4.15** (`versionCode 178`) signed with the permanent official release certificate — no uninstall required.

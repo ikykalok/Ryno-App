@@ -220,10 +220,13 @@ import com.ikykalok.RynoMusic.ui.theme.ColorSaver
 import com.ikykalok.RynoMusic.ui.theme.DefaultThemeColor
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
+import com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles
 import com.ikykalok.RynoMusic.ui.theme.echomusicTheme
 import com.ikykalok.RynoMusic.ui.theme.extractThemeColor
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import com.ikykalok.RynoMusic.ui.utils.appBarScrollBehavior
 import com.ikykalok.RynoMusic.ui.utils.resetHeightOffset
 import com.ikykalok.RynoMusic.utils.SyncUtils
@@ -709,9 +712,10 @@ class MainActivity : ComponentActivity() {
 
     val pureBlackEnabled by rememberPreference(PureBlackKey, defaultValue = false)
     val isNothingTheme by rememberPreference(IsNothingThemeKey, defaultValue = false)
+    val isNotypeTheme by rememberPreference(IsNotypeThemeKey, defaultValue = false)
     val pureBlack =
-      remember(pureBlackEnabled, useDarkTheme, isNothingTheme) {
-        (pureBlackEnabled || isNothingTheme) && useDarkTheme
+      remember(pureBlackEnabled, useDarkTheme, isNothingTheme, isNotypeTheme) {
+        (pureBlackEnabled || isNothingTheme) && !isNotypeTheme && useDarkTheme
       }
     val isMonochrome by rememberPreference(IsMonochromeThemeKey, defaultValue = false)
 
@@ -728,10 +732,12 @@ class MainActivity : ComponentActivity() {
       isEffectivelyPlaying,
       selectedThemeColor,
       isNothingTheme,
+      isNotypeTheme,
     ) {
       val connection = playerConnection
       if (
         isNothingTheme ||
+          isNotypeTheme ||
           !enableAlbumArtThemeRecoloring ||
           !isEffectivelyPlaying ||
           connection == null
@@ -776,6 +782,7 @@ class MainActivity : ComponentActivity() {
       pureBlack = pureBlack,
       isMonochrome = isMonochrome,
       isNothingTheme = isNothingTheme,
+      isNotypeTheme = isNotypeTheme,
       themeColor = themeColor,
     ) {
       val hapticHelper = rememberHapticHelper()
@@ -803,12 +810,14 @@ class MainActivity : ComponentActivity() {
         }
       }
       val nothingTokens = MaterialTheme.nothing
+      val notypeTokens = MaterialTheme.notype
       BoxWithConstraints(
         modifier =
           Modifier.fillMaxSize()
             .background(
               when {
                 isNothingTheme -> nothingTokens.canvas
+                isNotypeTheme -> notypeTokens.canvas
                 pureBlack -> Color.Black
                 else -> MaterialTheme.colorScheme.surface
               },
@@ -1227,6 +1236,7 @@ class MainActivity : ComponentActivity() {
         val baseBg =
           when {
             isNothingTheme -> nothingTokens.canvas
+            isNotypeTheme -> notypeTokens.canvas
             pureBlack -> Color.Black
             else -> MaterialTheme.colorScheme.surfaceContainer
           }
@@ -1260,6 +1270,7 @@ class MainActivity : ComponentActivity() {
         val glassEffectConfig =
           remember(
             isNothingTheme,
+            isNotypeTheme,
             liquidGlassGlobalEnabled,
             useFloatingNavBar,
             liquidGlassVibrancy,
@@ -1275,7 +1286,7 @@ class MainActivity : ComponentActivity() {
             liquidGlassMiniPlayerEnabled,
             liquidGlassNavBarEnabled,
           ) {
-            if (isNothingTheme) {
+            if (isNothingTheme || isNotypeTheme) {
               GlassEffectConfig(
                 globalEnabled = false,
                 playerEnabled = false,
@@ -1353,6 +1364,7 @@ class MainActivity : ComponentActivity() {
           LocalContentColor provides
             when {
               isNothingTheme -> nothingTokens.textPrimary
+              isNotypeTheme -> notypeTokens.textPrimary
               pureBlack -> Color.White
               else -> contentColorFor(MaterialTheme.colorScheme.surface)
             },
@@ -1375,30 +1387,52 @@ class MainActivity : ComponentActivity() {
                 Row {
                   TopAppBar(
                     title = {
-                      if (isNothingTheme) {
-                        Row(
-                          verticalAlignment = Alignment.CenterVertically,
-                          horizontalArrangement =
-                            androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                        ) {
-                          Box(
-                            modifier = Modifier.size(7.dp).clip(CircleShape).background(NothingRed),
-                          )
+                      when {
+                        isNothingTheme -> {
+                          Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement =
+                              androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                          ) {
+                            Box(
+                              modifier = Modifier.size(7.dp).clip(CircleShape).background(NothingRed),
+                            )
+                            Text(
+                              text = currentTitle.uppercase(),
+                              style = NothingTextStyles.screenTitle,
+                              color = nothingTokens.textPrimary,
+                            )
+                          }
+                        }
+                        isNotypeTheme -> {
+                          Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement =
+                              androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+                          ) {
+                            Box(
+                              modifier =
+                                Modifier.size(7.dp)
+                                  .clip(CircleShape)
+                                  .background(notypeTokens.accentPrimary),
+                            )
+                            Text(
+                              text = currentTitle,
+                              style = NotypeTextStyles.screenTitle,
+                              color = notypeTokens.textPrimary,
+                            )
+                          }
+                        }
+                        else -> {
                           Text(
-                            text = currentTitle.uppercase(),
-                            style = NothingTextStyles.screenTitle,
-                            color = nothingTokens.textPrimary,
+                            text = currentTitle,
+                            style =
+                              MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 24.sp,
+                              ),
                           )
                         }
-                      } else {
-                        Text(
-                          text = currentTitle,
-                          style =
-                            MaterialTheme.typography.titleLarge.copy(
-                              fontWeight = FontWeight.Bold,
-                              fontSize = 24.sp,
-                            ),
-                        )
                       }
                     },
                     actions = {
@@ -1458,11 +1492,17 @@ class MainActivity : ComponentActivity() {
                     colors =
                       TopAppBarDefaults.topAppBarColors(
                         containerColor =
-                          if (isNothingTheme) nothingTokens.canvas
-                          else MaterialTheme.colorScheme.surface,
+                          when {
+                            isNothingTheme -> nothingTokens.canvas
+                            isNotypeTheme -> notypeTokens.canvas
+                            else -> MaterialTheme.colorScheme.surface
+                          },
                         scrolledContainerColor =
-                          if (isNothingTheme) nothingTokens.canvas
-                          else MaterialTheme.colorScheme.surfaceContainer,
+                          when {
+                            isNothingTheme -> nothingTokens.canvas
+                            isNotypeTheme -> notypeTokens.canvas
+                            else -> MaterialTheme.colorScheme.surfaceContainer
+                          },
                         titleContentColor = MaterialTheme.colorScheme.onSurface,
                         actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -29,8 +29,11 @@ import com.music.innertube.models.YTItem
 import com.ikykalok.RynoMusic.R
 import com.ikykalok.RynoMusic.ui.theme.NothingRed
 import com.ikykalok.RynoMusic.ui.theme.NothingTextStyles
+import com.ikykalok.RynoMusic.ui.theme.NotypeTextStyles
 import com.ikykalok.RynoMusic.ui.theme.isNothingTheme
+import com.ikykalok.RynoMusic.ui.theme.isNotypeTheme
 import com.ikykalok.RynoMusic.ui.theme.nothing
+import com.ikykalok.RynoMusic.ui.theme.notype
 import echo.music.iad1tya.ui.utils.resize
 
 /** Compact tile for the shortcut grid at the top of Home: cover on the left, title on the right. */
@@ -43,8 +46,10 @@ fun HomeShortcutTile(
   modifier: Modifier = Modifier,
 ) {
   val isNothing = MaterialTheme.isNothingTheme
+  val isNotype = MaterialTheme.isNotypeTheme
   val tokens = MaterialTheme.nothing
-  val tileShape = RoundedCornerShape(if (isNothing) 16.dp else 8.dp)
+  val notypeTokens = MaterialTheme.notype
+  val tileShape = RoundedCornerShape(if (isNothing || isNotype) 16.dp else 8.dp)
   Row(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -56,19 +61,27 @@ fun HomeShortcutTile(
           when {
             isNothing && isActive -> tokens.surface2
             isNothing -> tokens.surface1
+            isNotype && isActive -> notypeTokens.panel
+            isNotype -> notypeTokens.surface1
             isActive -> MaterialTheme.colorScheme.secondaryContainer
             else -> Color.Transparent
           },
         )
         .then(
-          if (isNothing) {
-            Modifier.border(
-              1.dp,
-              if (isActive) tokens.textPrimary.copy(alpha = 0.55f) else tokens.border,
-              tileShape,
-            )
-          } else {
-            Modifier
+          when {
+            isNothing ->
+              Modifier.border(
+                1.dp,
+                if (isActive) tokens.textPrimary.copy(alpha = 0.55f) else tokens.border,
+                tileShape,
+              )
+            isNotype ->
+              Modifier.border(
+                1.dp,
+                if (isActive) notypeTokens.accentPrimary else notypeTokens.border,
+                tileShape,
+              )
+            else -> Modifier
           },
         ),
   ) {
@@ -78,18 +91,29 @@ fun HomeShortcutTile(
       contentScale = ContentScale.Crop,
       modifier =
         Modifier.size(56.dp)
-          .clip(RoundedCornerShape(if (isNothing) 14.dp else 8.dp))
-          .background(if (isNothing) tokens.surface2 else MaterialTheme.colorScheme.surfaceVariant),
+          .clip(RoundedCornerShape(if (isNothing || isNotype) 14.dp else 8.dp))
+          .background(
+            when {
+              isNothing -> tokens.surface2
+              isNotype -> notypeTokens.panel
+              else -> MaterialTheme.colorScheme.surfaceVariant
+            },
+          ),
     )
     Text(
       text = item.title,
       style =
-        if (isNothing) NothingTextStyles.trackTitle.copy(fontSize = 13.sp)
-        else MaterialTheme.typography.labelLarge,
+        when {
+          isNothing -> NothingTextStyles.trackTitle.copy(fontSize = 13.sp)
+          isNotype -> NotypeTextStyles.trackTitle.copy(fontSize = 13.5.sp)
+          else -> MaterialTheme.typography.labelLarge
+        },
       fontWeight = FontWeight.Bold,
       color =
         when {
           isNothing -> tokens.textPrimary
+          isNotype && isActive -> notypeTokens.accentPrimary
+          isNotype -> notypeTokens.textPrimary
           isActive -> MaterialTheme.colorScheme.onSecondaryContainer
           else -> MaterialTheme.colorScheme.onSurface
         },
