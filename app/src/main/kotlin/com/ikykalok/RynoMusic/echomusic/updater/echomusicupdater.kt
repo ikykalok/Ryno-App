@@ -789,10 +789,19 @@ suspend fun checkForUpdate(
 
         var body =
           targetRelease.optString("body", context.getString(R.string.no_changelog_available))
+        val htmlImgRegex =
+          Regex(
+            """<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*/?>""",
+            setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+          )
+        htmlImgRegex.find(body)?.let { match ->
+          if (imageUrl == null) imageUrl = match.groupValues[1]
+          body = htmlImgRegex.replace(body, "").trim()
+        }
         val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
         val match = imageRegex.find(body)
         if (match != null) {
-          imageUrl = match.groupValues[2]
+          if (imageUrl == null) imageUrl = match.groupValues[2]
           body = body.replace(match.value, "").trim()
         }
         val (parsedDesc, parsedSections) = parseMarkdownToSections(body)
@@ -869,8 +878,14 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
       val release = matchedRelease ?: return@withContext null
 
       var body = release.optString("body", "")
+      val htmlImgRegex =
+        Regex(
+          """<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*/?>""",
+          setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
+        )
+      body = htmlImgRegex.replace(body, "").trim()
       val imageRegex = Regex("!\\[(.*?)\\]\\((.*?)\\)")
-      imageRegex.find(body)?.let { match -> body = body.replace(match.value, "").trim() }
+      body = imageRegex.replace(body, "").trim()
       val (parsedDesc, parsedSections) = parseMarkdownToSections(body)
       val description = parsedDesc ?: body.takeIf { parsedSections.isEmpty() }
 

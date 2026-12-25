@@ -1168,4 +1168,8 @@
     <string name="mix_special_effects_desc">Echo, backspin, tape stop, gate and other effects in the mix</string>
     <string name="mix_export_log">Export Mix log</string>
     <string name="mix_export_log_desc">Share the Mix diagnostic log as a text file</string>
+    <string name="theme_transition">Theme Transition</string>
+    <string name="ink_wipe_transition">Ink Wipe Transition</string>
+    <string name="ink_wipe_transition_desc">Organic fluid ink reveal when switching themes</string>
+    <string name="ink_wipe_speed">Transition Speed</string>
     </resources>

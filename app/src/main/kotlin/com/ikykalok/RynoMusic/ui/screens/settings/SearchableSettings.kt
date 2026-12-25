@@ -2391,10 +2391,28 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/appearance/theme",
         ),
         SearchableSetting(
+          stringResource(R.string.ink_wipe_transition),
+          stringResource(R.string.ink_wipe_transition_desc),
+          "Appearance",
+          "settings/appearance/theme",
+        ),
+        SearchableSetting(
+          stringResource(R.string.ink_wipe_speed),
+          "Adjust theme ink wipe animation duration",
+          "Appearance",
+          "settings/appearance/theme",
+        ),
+        SearchableSetting(
           stringResource(R.string.color_palette),
           "Choose accent color for UI elements",
           "Appearance",
           "settings/appearance/theme",
+        ),
+        SearchableSetting(
+          "Troubleshoot",
+          "Fix music stuck loading or not playing",
+          "System",
+          "settings/troubleshoot",
         ),
         SearchableSetting(
           stringResource(R.string.theme_colors),

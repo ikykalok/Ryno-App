@@ -151,6 +151,9 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     applicationScope.launch {
       initializeSettings()
 
+      launch(Dispatchers.IO) {
+        com.ikykalok.RynoMusic.echomusic.FestiveNotificationWorker.schedule(this@App)
+      }
       com.ikykalok.RynoMusic.utils.InnerTubeXResolver.init(this@App)
       observeSettingsChanges()
       // The first search of a session opened the connection and loaded its parsers while the user

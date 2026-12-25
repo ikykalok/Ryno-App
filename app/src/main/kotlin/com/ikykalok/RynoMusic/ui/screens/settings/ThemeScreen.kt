@@ -19,8 +19,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BrightnessAuto
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.InvertColors
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -60,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -74,15 +79,20 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.ikykalok.RynoMusic.R
 import echo.music.iad1tya.constants.DarkModeKey
+import echo.music.iad1tya.constants.InkWipeDurationMsKey
+import echo.music.iad1tya.constants.InkWipeEnabledKey
 import echo.music.iad1tya.constants.IsMonochromeThemeKey
 import echo.music.iad1tya.constants.IsNothingThemeKey
 import echo.music.iad1tya.constants.IsNotypeThemeKey
 import echo.music.iad1tya.constants.PureBlackKey
 import echo.music.iad1tya.constants.PureBlackMiniPlayerKey
 import echo.music.iad1tya.constants.SelectedThemeColorKey
+import com.ikykalok.RynoMusic.ui.component.LocalInkWipeController
 import com.ikykalok.RynoMusic.ui.component.NothingDottedDivider
 import com.ikykalok.RynoMusic.ui.component.NothingSectionHeader
 import com.ikykalok.RynoMusic.ui.component.NothingSwitch
+import com.ikykalok.RynoMusic.ui.component.SquashSwitch
+import com.ikykalok.RynoMusic.ui.component.captureTapOriginInRoot
 import com.ikykalok.RynoMusic.ui.theme.DefaultThemeColor
 import com.ikykalok.RynoMusic.ui.theme.NothingDarkTokens
 import com.ikykalok.RynoMusic.ui.theme.NothingFonts
@@ -99,6 +109,8 @@ import com.ikykalok.RynoMusic.ui.theme.nothing
 import com.ikykalok.RynoMusic.ui.theme.notype
 import com.ikykalok.RynoMusic.utils.rememberEnumPreference
 import com.ikykalok.RynoMusic.utils.rememberPreference
+import java.util.Locale
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -113,6 +125,11 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
     rememberPreference(IsNothingThemeKey, defaultValue = false)
   val (isNotypeTheme, onNotypeThemeChange) =
     rememberPreference(IsNotypeThemeKey, defaultValue = false)
+  val (inkWipeEnabled, onInkWipeEnabledChange) =
+    rememberPreference(InkWipeEnabledKey, defaultValue = true)
+  val (inkWipeDurationMs, onInkWipeDurationMsChange) =
+    rememberPreference(InkWipeDurationMsKey, defaultValue = 1500)
+  val inkWipeController = LocalInkWipeController.current
 
   val onPureBlackChange: (Boolean) -> Unit = { enabled ->
     onPureBlackChangeRaw(enabled)
@@ -224,77 +241,115 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+          val triggerThemeSwitch: (Offset, () -> Unit) -> Unit = { tapOrigin, apply ->
+            val ctrl = inkWipeController
+            if (ctrl != null) {
+              ctrl.trigger(tapOrigin, apply)
+            } else {
+              apply()
+            }
+          }
+
           Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
           ) {
+            var nothingDarkOrigin by remember { mutableStateOf(Offset.Unspecified) }
             NothingThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { nothingDarkOrigin = it },
               title = stringResource(R.string.theme_mode_nothing),
               darkPreview = true,
               isSelected = isNothingTheme && darkMode != DarkMode.OFF,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(true)
-                onDarkModeChange(DarkMode.ON)
-                onPureBlackChange(true)
-                onMonochromeChange(false)
+                triggerThemeSwitch(nothingDarkOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(true)
+                  onDarkModeChange(DarkMode.ON)
+                  onPureBlackChange(true)
+                  onMonochromeChange(false)
+                }
               },
             )
+            var nothingLightOrigin by remember { mutableStateOf(Offset.Unspecified) }
             NothingThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { nothingLightOrigin = it },
               title = stringResource(R.string.theme_mode_nothing_light),
               darkPreview = false,
               isSelected = isNothingTheme && darkMode == DarkMode.OFF,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(true)
-                onDarkModeChange(DarkMode.OFF)
-                onPureBlackChange(false)
-                onMonochromeChange(false)
+                triggerThemeSwitch(nothingLightOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(true)
+                  onDarkModeChange(DarkMode.OFF)
+                  onPureBlackChange(false)
+                  onMonochromeChange(false)
+                }
               },
             )
           }
 
           Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
           ) {
+            var followSystemOrigin by remember { mutableStateOf(Offset.Unspecified) }
             ThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { followSystemOrigin = it },
               title = stringResource(R.string.dark_theme_follow_system),
               icon = Icons.Rounded.BrightnessAuto,
               isSelected =
                 !isNothingTheme && !isNotypeTheme && darkMode == DarkMode.AUTO && !isMonochrome,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.AUTO)
-                onPureBlackChange(false)
-                onMonochromeChange(false)
+                triggerThemeSwitch(followSystemOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(false)
+                  onDarkModeChange(DarkMode.AUTO)
+                  onPureBlackChange(false)
+                  onMonochromeChange(false)
+                }
               },
             )
+            var lightOrigin by remember { mutableStateOf(Offset.Unspecified) }
             ThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { lightOrigin = it },
               title = "Light",
               icon = Icons.Rounded.LightMode,
               isSelected =
                 !isNothingTheme && !isNotypeTheme && darkMode == DarkMode.OFF && !isMonochrome,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.OFF)
-                onPureBlackChange(false)
-                onMonochromeChange(false)
+                triggerThemeSwitch(lightOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(false)
+                  onDarkModeChange(DarkMode.OFF)
+                  onPureBlackChange(false)
+                  onMonochromeChange(false)
+                }
               },
             )
           }
+
           Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
           ) {
+            var darkOrigin by remember { mutableStateOf(Offset.Unspecified) }
             ThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { darkOrigin = it },
               title = "Dark",
               icon = Icons.Rounded.DarkMode,
               isSelected =
@@ -304,69 +359,300 @@ fun ThemeScreen(navController: NavController, highlightKey: String? = null) {
                   !pureBlack &&
                   !isMonochrome,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.ON)
-                onPureBlackChange(false)
-                onMonochromeChange(false)
+                triggerThemeSwitch(darkOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(false)
+                  onDarkModeChange(DarkMode.ON)
+                  onPureBlackChange(false)
+                  onMonochromeChange(false)
+                }
               },
             )
+            var amoledOrigin by remember { mutableStateOf(Offset.Unspecified) }
             ThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { amoledOrigin = it },
               title = "AMOLED",
               icon = Icons.Rounded.Contrast,
               isSelected = !isNothingTheme && !isNotypeTheme && pureBlack && !isMonochrome,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.ON)
-                onPureBlackChange(true)
-                onMonochromeChange(false)
+                triggerThemeSwitch(amoledOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(false)
+                  onDarkModeChange(DarkMode.ON)
+                  onPureBlackChange(true)
+                  onMonochromeChange(false)
+                }
               },
             )
           }
+
           Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
           ) {
+            var notypeOrigin by remember { mutableStateOf(Offset.Unspecified) }
+            NotypeThemeModeCard(
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { notypeOrigin = it },
+              title = stringResource(R.string.theme_mode_notype),
+              isSelected = isNotypeTheme,
+              onClick = {
+                triggerThemeSwitch(notypeOrigin) {
+                  onNotypeThemeChange(true)
+                  onNothingThemeChange(false)
+                  onMonochromeChange(false)
+                  onPureBlackChange(false)
+                  onDarkModeChange(DarkMode.OFF)
+                }
+              },
+            )
+            var monoOrigin by remember { mutableStateOf(Offset.Unspecified) }
             ThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { monoOrigin = it },
               title = stringResource(R.string.theme_mode_monochrome),
               painter = painterResource(R.drawable.ic_monochrome_mode),
               isSelected = !isNothingTheme && !isNotypeTheme && isMonochrome && !pureBlack,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(false)
-                onMonochromeChange(true)
-                onPureBlackChange(false)
+                triggerThemeSwitch(monoOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(false)
+                  onMonochromeChange(true)
+                  onPureBlackChange(false)
+                }
               },
             )
+          }
+
+          Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            var monoOledOrigin by remember { mutableStateOf(Offset.Unspecified) }
             ThemeModeCard(
-              modifier = Modifier.weight(1f),
+              modifier =
+                Modifier.weight(1f)
+                  .fillMaxHeight()
+                  .captureTapOriginInRoot { monoOledOrigin = it },
               title = "Monochrome OLED",
               painter = painterResource(R.drawable.ic_monochrome_mode),
               isSelected = !isNothingTheme && !isNotypeTheme && isMonochrome && pureBlack,
               onClick = {
-                onNotypeThemeChange(false)
-                onNothingThemeChange(false)
-                onDarkModeChange(DarkMode.ON)
-                onMonochromeChange(true)
-                onPureBlackChange(true)
+                triggerThemeSwitch(monoOledOrigin) {
+                  onNotypeThemeChange(false)
+                  onNothingThemeChange(false)
+                  onDarkModeChange(DarkMode.ON)
+                  onMonochromeChange(true)
+                  onPureBlackChange(true)
+                }
               },
             )
+            Spacer(modifier = Modifier.weight(1f))
           }
-          NotypeThemeModeCard(
-            modifier = Modifier.fillMaxWidth(),
-            title = stringResource(R.string.theme_mode_notype),
-            isSelected = isNotypeTheme,
-            onClick = {
-              onNotypeThemeChange(true)
-              onNothingThemeChange(false)
-              onMonochromeChange(false)
-              onPureBlackChange(false)
-              onDarkModeChange(DarkMode.OFF)
-            },
-          )
+        }
+      }
+
+      item {
+        when {
+          isNothing ->
+            NothingSectionHeader(
+              title = stringResource(R.string.theme_transition),
+              modifier = Modifier.padding(bottom = 14.dp),
+            )
+          isNotype ->
+            Text(
+              text = stringResource(R.string.theme_transition),
+              style = MaterialTheme.typography.titleMedium,
+              color = notypeTokens.accentPrimary,
+              fontWeight = FontWeight.Bold,
+              modifier = Modifier.padding(bottom = 14.dp, start = 4.dp),
+            )
+          else ->
+            Text(
+              text = stringResource(R.string.theme_transition),
+              style = MaterialTheme.typography.titleMedium,
+              color = MaterialTheme.colorScheme.primary,
+              fontWeight = FontWeight.Bold,
+              modifier = Modifier.padding(bottom = 14.dp, start = 4.dp),
+            )
+        }
+
+        Card(
+          modifier = Modifier.fillMaxWidth(),
+          shape =
+            RoundedCornerShape(
+              when {
+                isNothing -> tokens.cardRadius
+                isNotype -> notypeTokens.cardRadius
+                else -> 32.dp
+              },
+            ),
+          colors =
+            CardDefaults.cardColors(
+              containerColor =
+                when {
+                  isNothing -> tokens.surface1
+                  isNotype -> notypeTokens.surface1
+                  else -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f)
+                },
+            ),
+          elevation = CardDefaults.cardElevation(0.dp),
+          border =
+            BorderStroke(
+              1.dp,
+              when {
+                isNothing -> tokens.border
+                isNotype -> notypeTokens.border
+                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f)
+              },
+            ),
+        ) {
+          Column(
+            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+          ) {
+            Row(
+              modifier =
+                Modifier.fillMaxWidth()
+                  .clip(RoundedCornerShape(16.dp))
+                  .clickable { onInkWipeEnabledChange(!inkWipeEnabled) }
+                  .padding(6.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Row(
+                modifier = Modifier.weight(1f).padding(end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+              ) {
+                Box(
+                  modifier =
+                    Modifier.size(40.dp)
+                      .clip(RoundedCornerShape(12.dp))
+                      .background(
+                        when {
+                          isNothing -> tokens.surface2
+                          isNotype -> notypeTokens.panel
+                          else -> MaterialTheme.colorScheme.primaryContainer
+                        },
+                      ),
+                  contentAlignment = Alignment.Center,
+                ) {
+                  Icon(
+                    imageVector = Icons.Rounded.InvertColors,
+                    contentDescription = null,
+                    tint =
+                      when {
+                        isNothing -> tokens.textPrimary
+                        isNotype -> notypeTokens.accentPrimary
+                        else -> MaterialTheme.colorScheme.onPrimaryContainer
+                      },
+                    modifier = Modifier.size(22.dp),
+                  )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                  Text(
+                    text = stringResource(R.string.ink_wipe_transition),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                  )
+                  Text(
+                    text = stringResource(R.string.ink_wipe_transition_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+              }
+              SquashSwitch(
+                checked = inkWipeEnabled,
+                onCheckedChange = onInkWipeEnabledChange,
+              )
+            }
+
+            AnimatedVisibility(visible = inkWipeEnabled) {
+              val speedSeconds = (inkWipeDurationMs / 1000f).coerceIn(0.1f, 5.0f)
+              val accentColor =
+                when {
+                  isNothing -> NothingRed
+                  isNotype -> notypeTokens.accentPrimary
+                  else -> MaterialTheme.colorScheme.primary
+                }
+              Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  Text(
+                    text = stringResource(R.string.ink_wipe_speed),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                  )
+                  Box(
+                    modifier =
+                      Modifier.clip(CircleShape)
+                        .background(accentColor.copy(alpha = 0.14f))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                  ) {
+                    Text(
+                      text = String.format(Locale.US, "%.1fs", speedSeconds),
+                      style = MaterialTheme.typography.labelMedium,
+                      fontWeight = FontWeight.Bold,
+                      color = accentColor,
+                    )
+                  }
+                }
+                Slider(
+                  value = speedSeconds,
+                  onValueChange = { raw ->
+                    val tenths = (raw * 10f).roundToInt().coerceIn(1, 50)
+                    onInkWipeDurationMsChange(tenths * 100)
+                  },
+                  valueRange = 0.1f..5.0f,
+                  steps = 48,
+                  colors =
+                    SliderDefaults.colors(
+                      thumbColor = accentColor,
+                      activeTrackColor = accentColor,
+                      inactiveTrackColor =
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+                    ),
+                )
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                  Text(
+                    text = "0.1s",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                  Text(
+                    text = "1.5s",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                  Text(
+                    text = "5.0s",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  )
+                }
+              }
+            }
+          }
         }
       }
 
@@ -590,7 +876,7 @@ private fun NotypeThemeModeCard(
   val previewTokens = NotypeLightTokens
   val scale by
     animateFloatAsState(
-      targetValue = if (isSelected) 1.015f else 1f,
+      targetValue = if (isSelected) 1.02f else 1f,
       animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
       label = "notypeCardScale",
     )
@@ -610,28 +896,13 @@ private fun NotypeThemeModeCard(
           shape = RoundedCornerShape(previewTokens.cardRadius),
         )
         .clickable(onClick = onClick)
-        .padding(horizontal = 20.dp, vertical = 18.dp),
+        .padding(vertical = 22.dp, horizontal = 12.dp),
+    contentAlignment = Alignment.Center,
   ) {
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.SpaceBetween,
+    Column(
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-          text = title,
-          fontFamily = NotypeFonts.Display,
-          fontSize = 22.sp,
-          color = previewTokens.textPrimary,
-        )
-        Text(
-          text = "Ivory paper • Courier Prime • Fjord green",
-          fontFamily = NotypeFonts.Typewriter,
-          fontSize = 12.sp,
-          color = previewTokens.textSecondary,
-        )
-      }
-
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -654,11 +925,17 @@ private fun NotypeThemeModeCard(
         Text(
           text = "notype",
           fontFamily = NotypeFonts.Serif,
-          fontSize = 15.sp,
+          fontSize = 14.sp,
           fontWeight = FontWeight.Medium,
           color = if (isSelected) Color.White else previewTokens.textPrimary,
         )
       }
+      Text(
+        text = title,
+        fontFamily = NotypeFonts.Display,
+        fontSize = 16.sp,
+        color = previewTokens.textPrimary,
+      )
     }
   }
 }

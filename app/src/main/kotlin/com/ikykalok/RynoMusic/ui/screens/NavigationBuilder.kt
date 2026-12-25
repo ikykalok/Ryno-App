@@ -67,6 +67,7 @@ import com.ikykalok.RynoMusic.ui.screens.settings.MusicFlowSettings
 import com.ikykalok.RynoMusic.ui.screens.settings.PlayerSettings
 import com.ikykalok.RynoMusic.ui.screens.settings.PrivacySettings
 import com.ikykalok.RynoMusic.ui.screens.settings.SettingsScreen
+import com.ikykalok.RynoMusic.ui.screens.settings.TroubleshootScreen
 import com.ikykalok.RynoMusic.ui.screens.settings.StorageSettings
 import com.ikykalok.RynoMusic.ui.screens.settings.ThemeScreen
 import com.ikykalok.RynoMusic.ui.screens.settings.UpdateSettings
@@ -340,6 +341,12 @@ fun NavGraphBuilder.navigationBuilder(
       scrollBehavior,
       highlightKey = backStackEntry.arguments?.getString("highlightKey"),
     )
+  }
+
+  composable(
+    route = "settings/troubleshoot",
+  ) {
+    TroubleshootScreen(navController, scrollBehavior)
   }
 
   composable(

@@ -907,14 +907,14 @@
         <item quantity="one">%1$d artiste cartographié</item>
         <item quantity="other">%1$d artistes cartographiés</item>
     </plurals>
-    <string name="echo_brain_beta">Echo Brain (Bêta)</string>
+    <string name="echo_brain_beta">Ryno Brain (Bêta)</string>
     <string name="echo_brain_data_management">Gestion des données</string>
     <string name="echo_brain_discovered_genres">Genres découverts</string>
     <plurals name="echo_brain_distinct_genres_identified">
         <item quantity="one">%1$d genre distinct identifié</item>
         <item quantity="other">%1$d genres distincts identifiés</item>
     </plurals>
-    <string name="echo_brain_enable">Activer Echo Brain</string>
+    <string name="echo_brain_enable">Activer Ryno Brain</string>
     <string name="echo_brain_enable_desc">Ajouter automatiquement des recommandations IA selon vos habitudes d\'écoute</string>
     <string name="echo_brain_export_failed">Échec de l\'exportation</string>
     <string name="echo_brain_export_profile">Exporter le profil</string>

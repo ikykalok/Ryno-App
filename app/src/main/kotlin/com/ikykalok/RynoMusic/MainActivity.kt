@@ -83,10 +83,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.changedToDown
@@ -199,10 +201,13 @@ import echo.music.iad1tya.playback.queues.YouTubeQueue
 import com.ikykalok.RynoMusic.ui.component.*
 import com.ikykalok.RynoMusic.ui.component.AppFloatingNavBar
 import com.ikykalok.RynoMusic.ui.component.GlassEffectConfig
+import com.ikykalok.RynoMusic.ui.component.InkWipeOverlay
 import com.ikykalok.RynoMusic.ui.component.LocalAppBackdrop
 import com.ikykalok.RynoMusic.ui.component.LocalGlassEffectConfig
+import com.ikykalok.RynoMusic.ui.component.LocalInkWipeController
 import com.ikykalok.RynoMusic.ui.component.RingtoneProgressDialog
 import com.ikykalok.RynoMusic.ui.component.RingtoneTrimmerDialog
+import com.ikykalok.RynoMusic.ui.component.rememberInkWipeController
 import com.ikykalok.RynoMusic.ui.component.backdrop.backdrops.layerBackdrop
 import com.ikykalok.RynoMusic.ui.component.backdrop.backdrops.rememberLayerBackdrop
 import com.ikykalok.RynoMusic.ui.component.floatingtabbar.rememberFloatingTabBarScrollConnection
@@ -355,6 +360,11 @@ class MainActivity : ComponentActivity() {
   override fun onStop() {
     unbindService(serviceConnection)
     super.onStop()
+  }
+
+  override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+    com.dpi.DensityScaler.onConfigurationChanged(this, newConfig)
+    super.onConfigurationChanged(newConfig)
   }
 
   override fun onDestroy() {
@@ -777,14 +787,34 @@ class MainActivity : ComponentActivity() {
       }
     }
 
-    echomusicTheme(
-      darkTheme = useDarkTheme,
-      pureBlack = pureBlack,
-      isMonochrome = isMonochrome,
-      isNothingTheme = isNothingTheme,
-      isNotypeTheme = isNotypeTheme,
-      themeColor = themeColor,
-    ) {
+    val inkWipeEnabled by
+      rememberPreference(InkWipeEnabledKey, defaultValue = true)
+    val inkWipeDurationMs by
+      rememberPreference(InkWipeDurationMsKey, defaultValue = 1500)
+    val inkWipeController =
+      rememberInkWipeController(
+        enabled = inkWipeEnabled,
+        durationMs = inkWipeDurationMs,
+      )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+      Box(
+        modifier =
+          Modifier.fillMaxSize().drawWithContent {
+            val layer = inkWipeController.graphicsLayer
+            layer.record { this@drawWithContent.drawContent() }
+            drawLayer(layer)
+          },
+      ) {
+        CompositionLocalProvider(LocalInkWipeController provides inkWipeController) {
+          echomusicTheme(
+            darkTheme = useDarkTheme,
+            pureBlack = pureBlack,
+            isMonochrome = isMonochrome,
+            isNothingTheme = isNothingTheme,
+            isNotypeTheme = isNotypeTheme,
+            themeColor = themeColor,
+          ) {
       val hapticHelper = rememberHapticHelper()
 
       if (showUpdateDialog) {
@@ -2118,6 +2148,10 @@ class MainActivity : ComponentActivity() {
           }
         }
       }
+          }
+        }
+      }
+      InkWipeOverlay(controller = inkWipeController)
     }
   }
 

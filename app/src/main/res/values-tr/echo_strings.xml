@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="explore">Keşfet</string>
 
@@ -55,7 +55,7 @@
     <string name="added_to_queue">Kuyruğa eklendi</string>
     <string name="remove_from_cache">Önbellekten kaldır</string>
     <string name="save_album">Kaydet</string>
-    
+    <!-- Artist about section -->
     <string name="about_artist">Hakkında</string>
     <string name="about_album">Hakkında</string>
     <string name="about_playlist">Hakkında</string>
@@ -66,7 +66,7 @@
     <string name="show_artist_subscriber_count">Abone sayısını göster</string>
     <string name="show_artist_monthly_listeners">Aylık dinleyicileri göster</string>
 
-    
+    <!-- Menu descriptions -->
     <string name="download_playlist_desc">Çevrimdışı dinlemek için tüm şarkıları indir</string>
     <string name="remove_download_playlist_desc">İndirilen tüm şarkıları bu çalma listesinden kaldır</string>
     <string name="download_in_progress_desc">İndirme işlemi devam ediyor</string>
@@ -179,14 +179,14 @@
     <string name="yt_sync">Hesapla otomatik olarak senkronize et</string>
     <string name="more_content">Daha fazla içerik</string>
     
-    
+    <!-- Playlist cover edit -->
     <string name="edit_playlist_cover">Çalma listesi kapağını düzenle</string>
     <string name="edit_playlist_cover_note">Not: Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı olması ve YouTube Music\'te doğrulanmış olması gerekir.</string>
     <string name="edit_playlist_cover_note_wait">Bir resim seçtikten sonra lütfen yeni kapağın çalma listenizde görünmesi için bir süre bekleyin.</string>
     <string name="choose_from_library">Kütüphaneden seç</string>
     <string name="remove_custom_image">Özelleştirilmiş görseli sil</string>
 
-    
+    <!-- General -->
     <string name="general">Genel</string>
     <string name="proxy">Proxy</string>
     <string name="default_lib_chips">Varsayılan kütüphane çipini değiştir</string>
@@ -268,7 +268,7 @@
         <item quantity="other">%d saniye</item>
     </plurals>
 
-    
+    <!-- Player Settings -->
     <string name="disable_load_more_when_repeat_all">Tümünü tekrarla açıkken daha fazla yükle seçeneğini devre dışı bırak</string>
     <string name="disable_load_more_when_repeat_all_desc">Tümünü tekrarla modu açıkken daha fazla şarkı veya benzer içerik yükleme</string>
     <string name="pause_music_when_media_is_muted">Medya sesi kapatıldığında müziği duraklat</string>
@@ -283,7 +283,7 @@
     <string name="crossfade_beta_title">Beta Özellikleri</string>
     <string name="crossfade_beta_message">Çapraz geçiş yeni bir özelliktir ve hatalar içerebilir. Bir hata ile karşılaşırsanız lütfen bildirin.\n\nBu özellik, bazı teknik kısıtlamalar nedeniyle sesin donanıma devredilmesini devre dışı bırakır (ses, DSP yerine CPU üzerinde işlenir).</string>
 
-    
+    <!-- Romanization Settings -->
     <string name="lyrics_romanization_cyrillic">Kiril</string>
     <string name="lyrics_romanize_title">Latinleştir</string>
     <string name="lyrics_romanization">Şarkı sözlerini Latinleştir</string>
@@ -306,10 +306,10 @@
     <string name="line_by_line_dialog_enable">Etkinleştir</string>
     <string name="romanize_current_track">Geçerli parçayı Latinleştir</string>
 
-    
+    <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Şarkı sözünün gecikme süresi</string>
 
-    
+    <!-- Material 3 Settings Sections -->
     <string name="settings_section_ui">Arayüz</string>
     <string name="settings_section_privacy">Gizlilik ve Güvenlik</string>
     <string name="settings_section_player">Oynatıcı ve Medya</string>
@@ -317,19 +317,19 @@
     <string name="settings_section_storage">Depolama ve Veri</string>
     <string name="settings_section_system">Sistem ve Hakkında</string>
 
-    
+    <!-- Updater -->
     <string name="updater">Güncelleyici</string>
     <string name="check_for_updates">Güncellemeleri otomatik olarak kontrol et</string>
     <string name="update_available_title">Güncelleme mevcut</string>
     <string name="update_channel_name">Uygulama güncellemeleri</string>
     <string name="update_channel_desc">Yeni sürümlerle ilgili bildirimler</string>
 
-    
+    <!-- Offload -->
     <string name="audio_offload">Offload\'u etkinleştir</string>
     <string name="audio_offload_description">Ses çalmak için offload ses yolunu kullan. Bu seçeneği devre dışı bırakmak güç tüketimini artırabilir, ancak ses çalma veya sonrası işleme ile ilgili sorunlar yaşıyorsanız faydalı olabilir</string>
     <string name="audio_offload_disabled_by_crossfade">Çapraz geçiş aktif olduğu için kapatıldı</string>
 
-    
+    <!-- Google Cast -->
     <string name="google_cast">Google Cast</string>
     <string name="google_cast_description">Chromecast ve diğer Cast özellikli cihazlara ses aktarımını etkinleştirin</string>
 
@@ -340,7 +340,7 @@
     <string name="username">Kullanıcı adı</string>
     <string name="password">Şifre</string>
 
-    
+    <!-- Last.fm -->
     <string name="lastfm_integration">Last.fm Entegrasyonu</string>
     <string name="enable_scrobbling">Scrobbling\'i etkinleştir</string>
     <string name="lastfm_now_playing">Şimdi çalanı gönder</string>
@@ -376,7 +376,7 @@
     <string name="cache_size_warning_message">Uygulamanın şu an kullandığı boyuttan (%1$s) daha küçük bir önbellek sınırı seçtiniz. Devam ederseniz uygulama, yeni sınıra uymak için önbelleğe alınmış bazı %2$s içeriklerini silebilir. Yine de devam edilsin mi?</string>
     <string name="cache_size_warning_confirm">Devam et</string>
 
-    
+    <!-- Lyrics Animation Styles -->
     <string name="lyrics_animation_style">Kelime kelime animasyon stili</string>
     <string name="none">Hiçbiri</string>
     <string name="fade">Soluklaşmış</string>
@@ -432,7 +432,7 @@
     <string name="wrapped_create_playlist">Çalma listesi oluştur</string>
     <string name="wrapped_playlist_saved">Çalma listesi kaydedildi</string>
 
-    
+    <!-- Equalizer UI -->
     <plurals name="profiles_count">
         <item quantity="one">%d Profil</item>
         <item quantity="other">%d Profiller</item>
@@ -454,7 +454,7 @@
     <string name="error_title">Hata</string>
     <string name="error_eq_apply_failed">Ekolayzır profilini kaydederken sorun oluştu: %1$s</string>
 
-    
+    <!-- Hardcoded strings -->
     <string name="found_in_settings_content">Found in Settings &gt; Content</string>
     <string name="plays">plays</string>
     <string name="casting_to">%s cihazına yansıtılıyor</string>
@@ -469,13 +469,13 @@
     <string name="error_playing">Oynatma hatası</string>
     <string name="failed_to_parse_proxy">Proxy URL\'si ayrıştırılamadı.</string>
 
-    
+    <!-- Playback errors -->
     <string name="error_playback_failed">Oynatma başarısız</string>
     <string name="error_copied">Hata bilgisi panoya kopyalandı</string>
     <string name="copy_error">Hatayı kopyala</string>
     <string name="error_copy_hint">Hata bilgilerini paylaşmak geliştiricilerin hata çözümünde yardımcı olur</string>
 
-    
+    <!-- Widget strings -->
     <string name="album_art">Albüm kapağı</string>
     <string name="no_song_playing">Oynatılan şarkı yok</string>
     <string name="tap_to_open">Ryno Music\'i açmak için bas</string>
@@ -491,21 +491,21 @@
     <string name="widget_music_player">Müzik oynatıcı</string>
     <string name="widget_turntable">Dönen plak</string>
 
-    
+    <!-- Player Client Settings -->
     <string name="player_client">Oynatıcı istemcisi</string>
     <string name="player_client_android_vr">Android VR</string>
     <string name="player_client_android_vr_desc">En hızlı seçenektir. İmza çözme olmadan doğrudan akış URL’lerini kullanır. Çoğu kullanıcı için önerilir.</string>
     <string name="player_client_web_remix">Web Remiks</string>
     <string name="player_client_web_remix_desc">Daha yavaş ancak premium formatları destekler. JavaScript imza çözme işlemi kullandığından oynatma başlangıcına yaklaşık ~5–10 saniye ekler.</string>
 
-    
+    <!-- Decryption Library Settings -->
     <string name="decryption_library">Şifre çözme kütüphanesi</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (Resmi)</string>
     <string name="decryption_library_newpipe_desc">Resmi TeamNewPipe kütüphanesi. YouTube\'daki değişikliklere en güncel şekilde uyum sağlar. Varsayılan olarak önerilir.Başarısız olması durumunda otomatik olarak PipePipe API\'sine geri dönüş yapılır.</string>
     <string name="decryption_library_pipepipe_api">PipePipe API\'si</string>
     <string name="decryption_library_pipepipe_api_desc">MetroExtractor kullanarak API tabanlı şifre çözme. Daha hızlıdır ancak harici bir API\'ye bağlıdır. Başarısız olması durumunda otomatik olarak NewPipe\'a geri döner.</string>
 
-    
+    <!-- Listen Together -->
     <string name="together">Beraber dinle</string>
     <string name="listen_together">Birlikte Dinle</string>
     <string name="listen_together_desc">Arkadaşlarınızla gerçek zamanlı olarak müzik dinleyin</string>
@@ -600,7 +600,7 @@
     <string name="unblock">Engellemeyi kaldır</string>
     <string name="user_blocked_by_host">Kullanıcı sunucu sahibi tarafından engellendi</string>
 
-    
+    <!-- AI Lyrics Translation -->
     <string name="ai_lyrics_translation">Yapay zeka ile şarkı sözü çevirisi</string>
     <string name="ai_translating_lyrics">Sözler çeviriliyor...</string>
     <string name="ai_lyrics_translated">Sözler çevirildi</string>
@@ -628,6 +628,7 @@
     <string name="ai_provider_requesty_help">app.requesty.ai/api-keys adresini ziyaret edin</string>
     <string name="ai_provider_opper_help">platform.opper.ai adresini ziyaret edin</string>
     <string name="ai_provider_api_route_help">www.api-route.com/api-keys adresini ziyaret edin</string>
+    <string name="ai_provider_aimlapi_help">aimlapi.com/app/keys adresini ziyaret edin</string>
     <string name="ai_provider_openai_help">platform.openai.com/api-keys sitesini ziyaret et</string>
     <string name="ai_provider_claude_help">console.anthropic.com/settings/keys sitesini ziyaret et</string>
     <string name="ai_provider_gemini_help">aistudio.google.com/apikey sitesini ziyaret et</string>
@@ -639,7 +640,7 @@
     <string name="ai_deepl_formality_more">Daha resmi</string>
     <string name="ai_deepl_formality_less">Az resmi</string>
 
-    
+    <!-- Crash Handler -->
     <string name="crash_title">Uygulamada sorun oluştu</string>
     <string name="crash_description">Beklenmedik bir hata oluştu. Sorunu çözebilmemiz için lütfen bize oluşan hatayı raporlayın.</string>
     <string name="crash_share_logs">Logları paylaş</string>
@@ -648,7 +649,7 @@
     <string name="crash_close">Kapat</string>
     <string name="crash_no_log">Hata logları bulunmamakta</string>
 
-    
+    <!-- Theme Palette Names -->
     <string name="palette_dynamic">Dinamik</string>
     <string name="palette_crimson">Kıpkırmızı</string>
     <string name="palette_rose">Gül Pembesi</string>
@@ -670,7 +671,7 @@
     <string name="palette_grey">Gri</string>
     <string name="palette_blue_grey">Mavi Gri</string>
 
-    
+    <!-- Theme Content Descriptions -->
     <string name="cd_back">Geri</string>
     <string name="cd_pure_black_mode">Saf Siyah modu</string>
     <string name="cd_light_mode">Aydınlık modu</string>
@@ -681,7 +682,7 @@
     <string name="enable_high_refresh_rate">Yüksek yenileme oranını aktifleştir</string>
     <string name="enable_high_refresh_rate_desc">Ekranın ulaşabileceği en yüksek tazeleme oranına zorla (örnek: 120Hz)</string>
 
-    
+    <!-- Music Recognition -->
     <string name="recognition">Müzik tanıma</string>
     <string name="recognize_music">Müziği tanı</string>
     <string name="tap_to_recognize">Tanıtmak için tıkla</string>
@@ -699,7 +700,7 @@
     <string name="play_on_app">Ryno Music\'te dinle</string>
     <string name="recognized_track">Tanımlanmış parça</string>
 
-    
+    <!-- CSV Import Strings -->
     <string name="map_csv_columns">CSV dizelerini içe aktar</string>
     <string name="first_row_is_header">İlk başlangıç satırıdır</string>
     <string name="artist_name_column">Sanatçı adı dizesi</string>
@@ -712,7 +713,7 @@
     <string name="csv_import_failed">CSV dosyasını içe aktarırken sorun oluştur</string>
     <string name="csv_preview_failed">CSV dosyasını önizlerken sorun oluştu</string>
 
-    
+    <!-- Discord Integration Redesign -->
     <string name="discord_integration_settings">Discord entegrasyonu</string>
     <string name="discord_status">Durum bilgisi</string>
     <string name="discord_status_online">Çevrim içi</string>
@@ -748,7 +749,7 @@
     <string name="randomize_home_order">Ana Ekran Sırasını Karıştır</string>
     <string name="randomize_home_order_desc">Ana ekran bölümlerini ağırlıklı önceliklere sahip olarak rastgele sırala</string>
 
-    
+    <!-- Daily Discover -->
     <string name="daily_discover_sounds_like">%1$s gibi duyuluyor</string>
     <string name="your_daily_discover">Günlük keşfiniz</string>
     <string name="daily_discover_because_you_listen_to">Çünkü %1$s dinliyorsunuz</string>
@@ -761,9 +762,9 @@
     <string name="monthly_listeners">Aylık</string>
     <string name="unlock_queue">Kuyruk Kilidini Aç</string>
     <string name="lock_queue">Kuyruk Kilidi</string>
+<!--    //Members-->
 
-
-    
+    <!-- ShowMediaInfo -->
     <string name="song_info">Şarkı Bilgisi</string>
     <string name="song_info_title_label">Başlık</string>
     <string name="song_info_format_label">Format</string>
@@ -774,7 +775,7 @@
     <string name="song_info_likes_count">%s beğeni</string>
     <string name="song_info_no_description">Açıklama bulunmuyor</string>
 
-
+<!--    changelog-->
     <string name="error_loading_changelog">Değişiklik günlüğü yüklenirken hata oluştu</string>
     <string name="no_old_releases_with_changelog">Değişiklik günlüğü olan eski bir sürüm bulunamadı</string>
     <string name="failed_to_fetch_changelog">Değişiklik günlüğü alınamadı</string>
@@ -793,5 +794,4 @@
     <string name="commits">Commit\'ler</string>
     <string name="view_commit_history">Ana daldaki son değişikliklere göz atın</string>
 
-<string name="ai_provider_aimlapi_help">aimlapi.com/app/keys adresini ziyaret edin</string>
-    </resources>
+</resources>
