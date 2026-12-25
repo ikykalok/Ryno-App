@@ -1,27 +1,26 @@
 {
+  "app": "Ryno Music",
+  "packageId": "com.ikykalok.RynoMusic",
+  "version": "1.4.17",
+  "versionCode": 179,
   "features": [
-    "Local Taste Engine: Offline, account-free algorithmic recommendation engine with skip tracking and taste mix generation",
-    "Local Taste Engine (Slice 2): Multi-source Last.fm recommendation pipeline (similar tracks, similar artists, top genres) with 1-hour taste snapshot caching and additive scoring bonuses",
-    "Local Taste Engine (Slice 3): Genre awareness with additive scoring bonus (+1.0), YouTube taste signals extraction, cross-screen generation status synchronization, and 'From Taste' quick action",
-    "Music Flow: optional full-screen vertical swipe discovery (Home shortcut) that plays personalized songs through the existing player, with like/playlist/share/lyrics actions, Not interested / Less like this feedback, Restore previous queue, offline downloaded-song fallback and settings under Settings → Music Flow",
-    "Android Auto: optional autoplay of the restored queue on automotive connect (Settings → Player, default off) and Home browse node with YouTube Home sections, suggested and recent content alongside local library",
-    "Library UI: separate the Library overview into swipeable In App Library and Spotify underlined source tabs with separate sort controls, circular horizontal playlist preview, adaptive grid and inline track search for Spotify playlists, and animated refresh sync status messages (#808)"
+    "Organic Ink-Wipe Theme Transition: fluid multi-lobe ink-blot reveal expanding from your exact tap coordinates across every theme (default 1.5s), with Toggle Squash physics switch and adjustable 0.1s–5.0s speed slider in Theme & Colours",
+    "Song Share Cards & Unified Share Dialog: share any track as a crisp still PNG or looping animated GIF gradient story card, or share the track URL from one minimal chooser",
+    "Better Mix & Faster Playback: vocal-aware hand-overs (#1173), look-ahead mix planning (#1175), pre-fetched visitor metadata & cached PoToken for faster stream startup (#1176), and Android Auto Mix controls + updated car layout",
+    "One-Tap Troubleshoot Screen: clear stale sign-in and Spotify sessions and reset playback resolvers in Settings -> Troubleshoot without losing your library or downloads",
+    "Search & Localization: improved search ranking ignoring feat./official suffixes (#1195), Top Results highlighting (#1111), screen-off volume keys defaulting to OFF, and updated French & Turkish translations",
+    "2026–2027 India Festivals & Special Days Notifications: battery-friendly daily WorkManager + boot-resilient notifications with per-date deduplication, Android 13+ permission safety, respectful solemn wording, and BigTextStyle multi-occasion summaries"
   ],
   "bug_fixes": [
-    "Stats: fix NullPointerException crash when opening Stats by making SongWithStats thumbnailUrl and play counts safely nullable, removing unsafe forced unwraps, and guarding date sequence boundaries (#646)",
-    "Playback: fix custom addon (BitChord) queue repeating the first track audio when advancing, caused by stale trackedMediaItem metadata and loose title-only matching; resolve per-mediaId metadata with strict title+artist+duration match and addon-aware preload",
-    "Android Auto: fix Home shelves rendering without artwork and shuffle-led shelves ('Casuale') browsing empty, by falling back to the first item thumbnail and mapping musicShuffleRenderer",
-    "Android Auto: embed browse artwork in the media item so covers load without the app in the foreground, and stop replacing failed artwork lookups with a blank bitmap",
-    "Prevent missing song-ID map crashes in Quick Picks and Forgotten Favorites by keeping randomized Room relation queries stable across statement resets",
-    "Fix artist names containing & showing as \"amp;\" (e.g. \"Sabin Rai, amp; The Pharaoh\") by decoding HTML entities and dropping orphan entity fragments from YouTube Music API display text at the :innertube parse boundary",
-    "Music Flow: show the translucent play icon on album artwork only while paused, hide it during playback, and keep direct tap playback control",
-    "Music Flow: synchronize lyrics to playback and saved timing offsets, follow paused seeks and song changes, preserve instrumental gaps, and animate line changes with a smooth slide and fade",
-    "Music Flow: automatically scroll long song titles and artist names",
-    "Lyrics: time out stalled providers so other lyrics sources can be tried",
-    "Android Auto: deliver artwork as signed content URIs, cache cluster covers, stabilize Home shelves across reconnects, and fall back to hqdefault when maxresdefault 404s (#677)",
-    "Playback: fix downloaded track playback mismatch when filtering explicit/video songs, and recognize completed offline downloads when contentLength is unset (#666, #674)",
-    "Playlists: allow removing duplicate songs from a playlist directly from the 'Add to playlist' dialog and fix premature dialog dismissal (#655, #675)",
-    "Settings: remove stale search results for lyrics options that no longer exist (provider toggles, per-language romanization, glow effect), so searching settings no longer points to missing options (#700)"
+    "Themes: fix NoType theme card layout to fit a single uniform grid cell (7th slot) matching all other Theme Mode cards",
+    "Audio Normalization: use relative loudness against YouTube's -14 LKFS reference so songs with only absolute perceptualLoudnessDb no longer over-boost or clip",
+    "Mix Engine: fix mix end crash/volume drop (#1110), high mix memory usage (#1146), and stale Beat This! grid pruning keeping compatible v18 analyses",
+    "USB DAC: fix system and in-app volume slider sync on external USB DAC audio devices (#1170)",
+    "Playback & Network: improve fallback client ordering (#1168), avoid PoToken generation freezes (#1164), handle missing cookies cleanly (#1169), close stalled network streams (#1162), and skip slow whole-video fallbacks per client",
+    "Metadata & Sync: guard MetadataCleaner native JNI LinkageError crashes (#1147), preserve playlist track order during sync merges (#1148), and improve Spotify track matching by filtering mismatched artists (#1210)",
+    "UI, Auto & Display: prevent MiniPlayer reopen glitch (#1118), fix missing Android Auto cover art on track changes, restore original orientation cleanly when exiting podcast video (#1215), retain custom display density across configuration changes (#1196), fix Charts retry/artist radio (#1112), and fix What's New release note image rendering and caching"
   ],
-  "contributors": []
+  "contributors": [
+    "ikykalok"
+  ]
 }

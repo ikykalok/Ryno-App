@@ -1,156 +1,126 @@
-# Setup Instructions
+# Developer Setup & Build Guide — Ryno Music
 
-This document provides instructions for setting up the Echo Music project for development.
+This guide covers everything needed to build, verify, and package **Ryno Music** (`com.ikykalok.RynoMusic`, **v1.4.17**) locally or via GitHub Actions.
 
-## Prerequisites
+---
 
-- Android Studio (latest version recommended)
-- Android SDK (API level as specified in `build.gradle.kts`)
-- JDK 21
-- Git
+## 1. Prerequisites
 
-## Initial Setup
+| Tool | Exact Version / Requirement |
+| :--- | :--- |
+| **JDK** | **JDK 21** (Eclipse Temurin / OpenJDK 21) |
+| **Android Studio** | Latest stable Hedgehog / Ladybug / Meerkat+ |
+| **Android SDK** | `compileSdk = 37`, `targetSdk = 36`, `minSdk = 26` |
+| **Android NDK** | `28.2.13676358` (required by `:usbaudio` & native libs) |
+| **CMake** | `3.22.1` |
+| **Gradle / Kotlin** | Gradle Wrapper `9.9.3` (included) · AGP `9.0.0` · Kotlin `2.5.0` |
+| **Git** | 2.30+ |
 
-### 1. Clone the Repository
+---
 
+## 2. Clone & Environment Configuration
+
+### Clone the Repository
 ```bash
-git clone https://github.com/EchoMusicApp/Echo-Music.git
-cd Echo-Music
+git clone https://github.com/ikykalok/Ryno-App.git
+cd Ryno-App
 ```
 
-### 2. Configure Local Properties
-
-Create a `local.properties` file from the template:
+### Configure `local.properties`
+Create `local.properties` from `local.properties.template` and point `sdk.dir` to your Android SDK:
 
 ```bash
 cp local.properties.template local.properties
 ```
 
-Edit `local.properties` and set your Android SDK path:
+Example `local.properties`:
+- **Windows:** `sdk.dir=D\:\\App Data\\AndroidSdk` *(or your local SDK path)*
+- **Linux:** `sdk.dir=/home/username/Android/Sdk`
+- **macOS:** `sdk.dir=/Users/username/Library/Android/sdk`
+
+*(Optional build keys in `local.properties` or environment variables: `GH_CLIENT_ID`, `GH_CLIENT_SECRET`, `FLOW_NEURO_BASE_URL`, `FLOW_NEURO_API_KEY`.)*
+
+---
+
+## 3. Release Signing Setup
+
+### Local Release Signing (`keystore.properties`)
+Place your release keystore (e.g., `ryno-release.jks`) in the repository root and create a gitignored `keystore.properties` file:
 
 ```properties
-sdk.dir=/path/to/your/android/sdk
+storeFile=ryno-release.jks
+storePassword=YOUR_STORE_PASSWORD
+keyAlias=YOUR_KEY_ALIAS
+keyPassword=YOUR_KEY_PASSWORD
 ```
 
-**Example paths:**
+`app/build.gradle.kts` resolves release signing automatically in this order:
+1. Environment variables (`KEYSTORE_PATH` / `KEYSTORE_FILE`, `KEYSTORE_PASSWORD` / `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`)
+2. `keystore.properties` in the project root
+3. Local fallback keystore check (if no keystore exists locally, release falls back to debug signing — never use debug keys for public distribution)
 
-- macOS: `/Users/username/Library/Android/sdk`
-- Linux: `/home/username/Android/sdk`
-- Windows: `C:\\Users\\username\\AppData\\Local\\Android\\sdk`
+### GitHub Actions CI Signing Secrets
+[`.github/workflows/android-release.yml`](./.github/workflows/android-release.yml) automatically builds, signs, and publishes releases on pushes to `main` using these 4 repository secrets:
+- `KEYSTORE_BASE64` (single-line Base64-encoded `.jks` file)
+- `KEYSTORE_PASSWORD`
+- `KEY_ALIAS`
+- `KEY_PASSWORD`
 
-### 3. Configure Firebase (Optional)
+---
 
-Firebase is used for analytics and crash reporting. If you want to use these features:
+## 4. Verification & One-Command Release Build
 
-1. Create a Firebase project at [Firebase Console](https://console.firebase.google.com/)
-2. Add an Android app to your Firebase project
-3. Download the `google-services.json` file
-4. Place it in the `app/` directory
+### Fast Compilation Check (No APK Output)
+```bash
+# Windows
+.\gradlew.bat :app:processArm64FossReleaseMainManifest :app:processArm64FossReleaseResources :app:compileArm64FossReleaseKotlin --no-daemon
 
-**Note:** If you skip Firebase setup, the app will still build and run, but analytics and crash reporting will be disabled.
+# Linux / macOS
+./gradlew :app:processArm64FossReleaseMainManifest :app:processArm64FossReleaseResources :app:compileArm64FossReleaseKotlin --no-daemon
+```
 
-### 4. Configure Release Signing (Optional)
+### Unit Tests
+```bash
+./gradlew :innertube:testDebugUnitTest :app:testArm64FossDebugUnitTest --no-daemon
+```
 
-For release builds, you need to configure signing credentials. Set these as environment variables or in `gradle.properties`:
+### One-Command Signed Release APK
+```powershell
+# Windows (CMD / PowerShell)
+.\gradlew.bat assembleArm64FossRelease
+```
 
 ```bash
-# Environment variables
-export KEYSTORE_PATH=/path/to/your/keystore.jks
-export STORE_PASSWORD=your_store_password
-export KEY_ALIAS=your_key_alias
-export KEY_PASSWORD=your_key_password
+# Linux / macOS
+./gradlew assembleArm64FossRelease
 ```
 
-Or add to `gradle.properties` (never commit this file):
-
-```properties
-KEYSTORE_PATH=/path/to/your/keystore.jks
-STORE_PASSWORD=your_store_password
-KEY_ALIAS=your_key_alias
-KEY_PASSWORD=your_key_password
+Every `assembleArm64FossRelease` build automatically copies the signed APK to:
 ```
-
-### 5. Build the Project
-
-Open the project in Android Studio or build from the command line.
-
-Echo Music builds as a **GMS** variant with Cast and Firebase support.
-
-```bash
-# Debug build
-./gradlew assembleUniversalGmsDebug
-
-# Release build (requires signing configuration)
-./gradlew assembleUniversalGmsRelease
+output/Ryno Music v.<versionName>.apk
 ```
+(For v1.4.17: `output/Ryno Music v.1.4.17.apk`.)
 
-*(On Windows, use `.\gradlew.bat` instead of `./gradlew`)*
+---
 
-### 6. Configure AI Translation (Optional)
+## 5. Build Variants
 
-Echo Music supports AI-powered lyrics translation. You can configure this in **Settings -> AI Settings**.
+Ryno Music declares two flavor dimensions in `app/build.gradle.kts`:
+- **`variant`:** `foss` *(default — zero Play Services / Firebase telemetry)* and `gms` *(Google Cast support, requires optional `app/google-services.json`)*
+- **`abi`:** `universal`, `arm64` *(official release target)*, `armeabi`, `x86`, `x86_64`
 
-#### Option A: Using OpenRouter (Default)
+---
 
-This is the recommended setup for most users.
+## 6. Never Commit Sensitive or Generated Files
 
-1. Get an API Key from [OpenRouter](https://openrouter.ai/).
-2. In the app, go to **Settings -> AI Settings**.
-3. Ensure **Provider** is set to **OpenRouter**.
-4. Enter your **API Key**.
+Ensure the following remain excluded via `.gitignore`:
+- `*.apk`, `*.aab`, `output/`
+- `*.jks`, `*.keystore`, `keystore.properties`, `RYNO_KEYSTORE_BACKUP*.txt`
+- `local.properties`, `.cxx/`, `*/build/`
+- Reference folders & raw icon source directories
 
-#### Option B: Using Custom Provider
+---
 
-Use this for other services like OpenAI, Anthropic, or local LLMs.
+## 7. License
 
-1. In the app, go to **Settings -> AI Settings**.
-2. Select your **Provider** (e.g., ChatGPT, Gemini, or Custom).
-3. If using **Custom**, enter your provider's **Base URL**.
-4. Enter your **API Key**.
-
-## Important Files
-
-### Confidential Files (Never commit these)
-
-- `local.properties` - Contains your local SDK path
-- `app/google-services.json` - Contains Firebase credentials
-- `*.keystore` - Contains signing keys for release builds
-- `gradle.properties` - May contain signing credentials
-
-These files are already listed in `.gitignore` and should never be committed to version control.
-
-### Template Files (Safe to commit)
-
-- `local.properties.template` - Template for local properties
-- `app/google-services.json` - Optional Firebase configuration
-
-## Troubleshooting
-
-### Build Fails with "SDK location not found"
-
-Make sure you've created `local.properties` with the correct SDK path.
-
-### Firebase-related Build Errors
-
-If you're not using Firebase, you can still build the standard debug variant without `app/google-services.json` — Firebase features will simply be disabled:
-
-```bash
-./gradlew assembleUniversalGmsDebug
-```
-
-### Gradle Sync Issues
-
-Try cleaning and rebuilding:
-
-```bash
-./gradlew clean
-./gradlew build
-```
-
-## Contributing
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
-
-## License
-
-This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
+Licensed under the **[GNU General Public License v3.0](./LICENSE)**.

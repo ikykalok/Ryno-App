@@ -32,16 +32,17 @@ Project maintainers have the right and responsibility to remove, edit, or reject
 
 ## Scope
 
-This Code of Conduct applies within all project spaces, including the [`ikykalok/Ryno-App`](https://github.com/ikykalok/Ryno-App) GitHub repository and the official [Telegram Community](https://t.me/Tero_music1), as well as when an individual is officially representing the project in public spaces.
+This Code of Conduct applies within all project spaces, including the [`ikykalok/Ryno-App`](https://github.com/ikykalok/Ryno-App) GitHub repository (Issues, Pull Requests, and Security Advisories), as well as when an individual is officially representing the project in public spaces.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to project maintainer **Alok** ([@ikykalok](https://github.com/ikykalok)) via:
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported directly to project maintainer **Alok** ([@ikykalok](https://github.com/ikykalok)) through:
 
-- **GitHub:** [https://github.com/ikykalok/Ryno-App](https://github.com/ikykalok/Ryno-App)
-- **Telegram Community:** [https://t.me/Tero_music1](https://t.me/Tero_music1)
+- **GitHub Repository / Issues:** [https://github.com/ikykalok/Ryno-App](https://github.com/ikykalok/Ryno-App)
+- **Maintainer Profile:** [https://github.com/ikykalok](https://github.com/ikykalok)
+- **Official Website:** [https://music.itsalok.in](https://music.itsalok.in)
 
-All complaints will be reviewed and investigated promptly and fairly. All project maintainers are obligated to respect the privacy and security of the reporter of any incident.
+All complaints will be reviewed and investigated promptly and fairly. Maintainers are obligated to respect the privacy and security of the reporter of any incident.
 
 ## Enforcement Guidelines
 

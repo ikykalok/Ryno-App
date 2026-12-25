@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./Ryno%20Music%20App%20Logo.png" alt="Ryno Music Logo" width="132" />
+  <img src="./Ryno%20Music%20App%20Logo.png" alt="Ryno Music Logo" width="130" />
 
   <h1>Ryno Music</h1>
 
@@ -10,15 +10,12 @@
       <img src="https://img.shields.io/github/v/release/ikykalok/Ryno-App?style=for-the-badge&color=E53935&label=Latest%20Release" alt="Latest Release" />
     </a>
     <a href="https://github.com/ikykalok/Ryno-App/releases">
-      <img src="https://img.shields.io/github/downloads/ikykalok/Ryno-App/total?style=for-the-badge&color=1E88E5&label=Downloads" alt="Downloads" />
+      <img src="https://img.shields.io/github/downloads/ikykalok/Ryno-App/total?style=for-the-badge&color=1E88E5&label=Downloads" alt="Total Downloads" />
     </a>
     <a href="./LICENSE">
       <img src="https://img.shields.io/github/license/ikykalok/Ryno-App?style=for-the-badge&color=43A047" alt="GPL-3.0 License" />
     </a>
-    <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Kotlin-7F52FF?style=for-the-badge&logo=android&logoColor=white" alt="Android Kotlin" />
-    <a href="https://t.me/Tero_music1">
-      <img src="https://img.shields.io/badge/Telegram-Community-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Community" />
-    </a>
+    <img src="https://img.shields.io/badge/Android%20%7C%20Kotlin%202.5-7F52FF?style=for-the-badge&logo=android&logoColor=white" alt="Android Kotlin" />
     <a href="https://music.itsalok.in">
       <img src="https://img.shields.io/badge/Website-music.itsalok.in-111111?style=for-the-badge" alt="Official Website" />
     </a>
@@ -31,123 +28,132 @@
 
 - [Overview](#overview)
 - [Key Features](#key-features)
+  - [Playback & Mixing Engine](#playback--mixing-engine)
+  - [Audio Lab & High-Fidelity Sources](#audio-lab--high-fidelity-sources)
+  - [Themes, Transitions & Personalization](#themes-transitions--personalization)
+  - [Lyrics, Sharing & Smart Tools](#lyrics-sharing--smart-tools)
 - [Download & Installation](#download--installation)
-- [Building from Source](#building-from-source)
-- [Community & Connect](#community--connect)
-- [Support the Project](#support-the-project)
-- [Maintainer & Special Thanks](#maintainer--special-thanks)
+- [Quick Build from Source](#quick-build-from-source)
+- [Developer, Socials & Support](#developer-socials--support)
+- [Open-Source Credits & Special Thanks](#open-source-credits--special-thanks)
 - [Legal Disclaimer & License](#legal-disclaimer--license)
 
 ---
 
 ## Overview
 
-**Ryno Music** delivers a fast, ad-free listening experience powered by YouTube Music's vast catalog alongside lossless and high-bitrate audio extensions, real-time word-by-word synced lyrics, advanced DSP audio processing, and expressive Material 3 personalization.
+**Ryno Music** (`com.ikykalok.RynoMusic`, currently **v1.4.17**) is a free, open-source, ad-free Android music player built with Kotlin and Jetpack Compose. It pairs YouTube Music streaming with high-bitrate and lossless extension audio, DJ-style beat-matched mixing, expressive visual themes, and 100% local privacy.
 
-- **100% Free & Ad-Free:** Stream, download, and customize your listening experience with zero ads.
-- **Built-In System Update Checker:** Automatically checks for new official releases directly from [`ikykalok/Ryno-App` Releases](https://github.com/ikykalok/Ryno-App/releases/latest) and [music.itsalok.in](https://music.itsalok.in).
+- **Zero Ads & Zero Tracking:** Stream, download, mix, and customize without ads or developer-run tracking servers.
+- **Built-In Update Checker:** Checks [`ikykalok/Ryno-App` Releases](https://github.com/ikykalok/Ryno-App/releases/latest) directly and links updates to [music.itsalok.in](https://music.itsalok.in).
 
 ---
 
 ## Key Features
 
-### Playback & Audio Engine
+### Playback & Mixing Engine
 | Feature | Details |
 | :--- | :--- |
-| **Ad-Free Streaming** | Seamless playback across songs, albums, playlists, and podcasts. |
-| **Mix (Beta) & Smart Crossmix** | DJ-style song transitions with selectable styles, length presets, and transition planning. |
-| **Best Part** | Jump straight to the chorus or highlight section of a track. |
-| **Audio Lab & Signal Path** | Live visual signal path with Custom Equalizer + Peak Limiter, Progenitor Stereo Reverb, Spatial 8D audio, and Bit-Perfect USB DAC support. |
+| **Ad-Free YouTube Music Playback** | Stream songs, albums, playlists, radios, and podcasts with background playback and offline caching. |
+| **Mix (Beta) & Smart Crossmix** | DJ-style beat-matched transitions (`BeatAnalyzer`, `AutomixPlanner`, `BlendRenderer`) with vocal-aware hand-overs, look-ahead analysis, and selectable transition styles/lengths. |
+| **Best Part** | Jump straight to a song's highlight chorus section from the player artwork area. |
+| **Faster Stream Startup** | Pre-fetched visitor metadata, PoToken caching, and streamlined emergency fallback stream resolution. |
 | **Artist Video** | Apple Music style motion artwork on Artist pages. |
-| **Offline & Auto Downloads** | Smart automatic downloads based on listening history and likes, with retry logic. |
-| **Hardware & Screen-Off Controls** | Screen-off volume key track skipping, headset controls, Bluetooth metadata, and Android Auto / TV support. |
+| **Android Auto & Hardware Controls** | Android Auto browsing with Mix controls and updated car layout, Bluetooth lock-screen metadata, and optional screen-off volume key skipping (off by default). |
+| **Offline & Smart Auto-Downloads** | Local caching, background downloads, and queue/playlist sync. |
 
-### High-Fidelity Audio Sources
-- **Monochrome:** Built-in lossless **FLAC** audio source.
-- **JioSaavn:** Built-in **AAC 320 kbps** audio source.
-- **Custom Extensions:** Support for custom audio source extension servers.
+### Audio Lab & High-Fidelity Sources
+- **Audio Lab & Signal Path:** Live visual audio signal pipeline with **Progenitor Stereo Reverb**, **Spatial 8D** audio, and a **Custom Equalizer with Peak Limiter**.
+- **Bit-Perfect USB DAC (`:usbaudio`):** Native USB audio routing and hardware volume sync for external DACs.
+- **High Quality (320kbps) Music:** Built-in one-tap `High Quality (320kbps) Music` toggle inside **Extension Sources** (`https://saavn.itsalok.in`) alongside **JioSaavn (AAC 320 kbps)**, **Monochrome (Lossless FLAC)**, and custom extension server support.
 
-### Synced Lyrics & Translation
+### Themes, Transitions & Personalization
+- **8+ Distinct Theme Modes:**
+  - **NoType:** Warm ivory paper (`#EFEADF`), fjord green (`#034F46`) accents, bundled `Special Elite`, `Courier Prime`, `EB Garamond`, and `Figtree` typography, hairline borders, and locked Dynamic palette protection.
+  - **Nothing / Nothing Light:** Industrial monochrome OLED dark & crisp light styles with dot-matrix typography and `#D71921` accents.
+  - **Material You Dynamic, Light, Dark, AMOLED, Monochrome & Monochrome OLED** plus **Liquid Glass** surfaces (Android 12+) and **Appearance Live Previews**.
+- **Organic Ink-Wipe Theme Transition:** Every theme switch triggers an expanding organic ink-blot reveal from your exact tap point, paired with a **Toggle Squash** ON/OFF switch and adjustable speed slider (`0.1s`–`5.0s`, default `1.5s`) inside `Theme & Colours`.
+- **58+ Uncropped Custom App Icons:** Switch between the official Default Ryno Music icon, **58** uncropped 1:1 square launcher icons, and custom **Gallery** shortcut icons.
+- **Classic Ryno Navigation & Player UI:** Preserves the clean 4-item Bottom Navigation Bar (`Home`, `Search`, `Library`, `More options` with `Podcast`), classic MiniPlayer, top dynamic **`Now Playing`** header, bottom `Song / Video / Lyrics / Queue` controls, and **Ryno Wrapped**.
+
+### Lyrics, Sharing & Smart Tools
 - **Multi-Provider Word-by-Word Lyrics:** Real-time synced lyrics from BetterLyrics, YouLyPlus, LRCLIB, KuGou, SimpMusic, and Paxsenix.
-- **Local Lyrics & Song Editor:** Edit track metadata, pick custom cover art, and edit `.lrc`, `.srt`, `.ttml`, and `.txt` lyrics right from the song menu.
-- **Kilo Translation:** Free, API-keyless in-app lyrics translation.
-
-### Personalization & Themes
-- **Adaptive Themes:** Material You dynamic theming, **Nothing UI** (Nothing OLED Dark & Nothing Light), and Liquid Glass live previews.
-- **58+ Uncropped App Icons:** Choose from the official Default Ryno Music icon, 58 curated uncropped 1:1 square launcher icons, or pin custom gallery shortcut icons.
-- **Clean & Familiar Navigation:** Stable bottom navigation bar, classic MiniPlayer, dynamic `Now Playing` Player header, and bottom `Song / Video / Lyrics` switcher.
-- **Ryno Wrapped & Listening Summary:** Explore your top tracks, artists, and listening stats with shareable summary cards.
-
-### Discovery, Podcasts & Smart Tools
-- **Recognize Music:** Instant song recognition accessible directly from the top app bar.
-- **Listen Together:** Synchronized group listening sessions with friends.
-- **Podcasts:** Dedicated Podcasts experience with auto-loading categories and episode tracking.
-- **Spotify Library Import & Sync:** Connect your Spotify account to import playlists and liked songs cleanly.
-- **Music DNA, AI Hub & Ringtone Trimmer:** Discover listening patterns, use AI tools, and trim custom ringtones with a Material 3 Expressive 48-bar waveform editor.
+- **Kilo Translation & Song Editor:** Free, API-keyless lyrics translation via **Kilo**, plus an in-app **Song Metadata & Lyrics Editor** (`.lrc`, `.srt`, `.ttml`, `.txt`).
+- **Song Share Cards & Unified Share Dialog:** Share tracks as still **PNG** or looping animated **GIF** story cards alongside URL sharing from one dialog.
+- **Recognize Music, Listen Together & Podcasts:** One-tap Recognize Music button in the top bar next to Listen Together, plus dedicated Podcasts with auto-loading categories and episode progress tracking.
+- **Spotify Login & Sync:** Smooth WebView/SSO sign-in and artist-accurate library/playlist sync.
+- **Music DNA, AI Hub & Ringtone Trimmer:** Listening analytics, AI playlist helpers, and a Material 3 Expressive waveform **Ringtone Trimmer**.
+- **One-Tap Troubleshoot Screen:** Reset stale playback/sign-in sessions (`Settings → Troubleshoot`) without losing your library or offline downloads.
+- **2026–2027 India Festivals & Special Days Greetings:** Battery-friendly daily local WorkManager notifications covering 2026–2027 Indian festivals and important national/international days.
 
 ---
 
 ## Download & Installation
 
-1. Visit the **[Official Website](https://music.itsalok.in)** or **[GitHub Releases](https://github.com/ikykalok/Ryno-App/releases/latest)**.
-2. Download the latest signed **`Ryno Music v<version>.apk`** asset.
-3. Open the APK on your Android device and allow installation from unknown sources if prompted.
+1. Visit **[music.itsalok.in](https://music.itsalok.in)** or **[GitHub Releases](https://github.com/ikykalok/Ryno-App/releases/latest)**.
+2. Download the signed **`Ryno Music v1.4.17.apk`** (or latest release APK).
+3. Install on Android **8.0 (API 26)** or newer (enable *Install unknown apps* if prompted).
 
 > [!NOTE]
-> All official releases from `ikykalok/Ryno-App` are signed with the permanent release certificate, so new versions upgrade seamlessly in place without uninstalling.
+> Official builds from `ikykalok/Ryno-App` are signed with the permanent release certificate, so updates install seamlessly in place without uninstalling.
 
 ---
 
-## Building from Source
+## Quick Build from Source
 
 ### Prerequisites
 - **JDK 21** (Temurin / OpenJDK)
 - **Android SDK** (`compileSdk = 37`, `minSdk = 26`, `targetSdk = 36`)
-- **Android NDK** `28.2.13676358` & **CMake** `3.22.1` (for `usbaudio` native DSP/USB module)
+- **Android NDK** `28.2.13676358` & **CMake** `3.22.1`
+- **Gradle Wrapper** `9.9.3` (Kotlin `2.5.0`)
 
-### One-Command Release Build
+### Build Commands
 ```bash
-# Windows (CMD / PowerShell)
+git clone https://github.com/ikykalok/Ryno-App.git
+cd Ryno-App
+
+# Fast verification (Manifest, Resources, Kotlin Compilation)
+./gradlew :app:processArm64FossReleaseMainManifest :app:processArm64FossReleaseResources :app:compileArm64FossReleaseKotlin
+
+# Windows signed release APK (outputs to output/Ryno Music v.<versionName>.apk)
 .\gradlew.bat assembleArm64FossRelease
 
-# Linux / macOS
+# Linux / macOS signed release APK
 ./gradlew assembleArm64FossRelease
 ```
 
-Compiled release APKs are automatically copied to `output/Ryno Music v.<version>.apk`.
+See **[SETUP.md](./SETUP.md)** for `local.properties`, `keystore.properties`, and CI secrets configuration.
 
 ---
 
-## Community & Connect
+## Developer, Socials & Support
+
+Maintained by **Alok (`@ikykalok`)**. External chat communities have been discontinued — please direct bug reports, feature ideas, and feedback to **[GitHub Issues](https://github.com/ikykalok/Ryno-App/issues)**.
 
 - **Official Website:** [music.itsalok.in](https://music.itsalok.in)
-- **Telegram Community:** [t.me/Tero_music1](https://t.me/Tero_music1)
-- **GitHub:** [github.com/ikykalok](https://github.com/ikykalok)
+- **GitHub Repository:** [github.com/ikykalok/Ryno-App](https://github.com/ikykalok/Ryno-App)
+- **GitHub Profile:** [github.com/ikykalok](https://github.com/ikykalok)
 - **Instagram:** [@ikyk.alok](https://www.instagram.com/ikyk.alok)
 - **X (Twitter):** [@ikykAlok](https://x.com/ikykAlok)
-
----
-
-## Support the Project
-
-If you enjoy using **Ryno Music** and want to support ongoing development:
-
 - **Buy Me a Coffee:** [buymeacoffee.com/ikyk](https://buymeacoffee.com/ikyk)
 - **UPI:** `7014180967@fam`
 
 ---
 
-## Maintainer & Special Thanks
+## Open-Source Credits & Special Thanks
 
-- **Maintainer:** **Alok** ([@ikykalok](https://github.com/ikykalok))
-- **Open-Source Special Thanks:** Echo Music, Metrolist, InnerTune, Vivi Music, ArchiveTune, Better Lyrics, SimpMusic, NewPipeExtractor, and all open-source contributors whose GPL-3.0 work makes projects like this possible.
+| Project / Library | Role / Attribution |
+| :--- | :--- |
+| **Echo Music** | Upstream Android music architecture, Mix engine, Audio Lab, Share Cards, and player foundation |
+| **[Metrolist](https://github.com/mostafaalagamy/Metrolist)** & **[InnerTune](https://github.com/z-huang/InnerTune)** | Material 3 YouTube Music client foundation, queue system, and database architecture |
+| **[Vivi Music](https://github.com/vivizzz007/vivi-music)** & **[ArchiveTune](https://github.com/koiverse/ArchiveTune)** | UI patterns, adaptive components, and customization inspiration |
+| **[BetterLyrics](https://better-lyrics.boidu.dev/)**, **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)**, **YouLyPlus**, **LRCLIB**, **KuGou**, **Paxsenix** | Real-time word-by-word and synced lyrics providers |
+| **[NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor)** | Stream extraction and cipher fallback helpers |
 
 ---
 
 ## Legal Disclaimer & License
 
-**Ryno Music** is a free, open-source, non-commercial Android client distributed strictly for personal and educational use. Ryno Music does not host, store, or distribute copyrighted audio files; all content is streamed from third-party public sources.
+**Ryno Music** is a free, open-source, non-commercial Android client provided strictly for personal and educational use. Ryno Music does not host, store, or distribute copyrighted media files; all playback streams directly from user-initiated third-party public endpoints.
 
-For repository inquiries or copyright/legal notices, please reach out via [GitHub Issues](https://github.com/ikykalok/Ryno-App/issues) on `ikykalok/Ryno-App`.
-
-Licensed under the **[GNU General Public License v3.0](./LICENSE)**.
+All source code is licensed under the **[GNU General Public License v3.0](./LICENSE)**.

@@ -1,67 +1,67 @@
 # Contributing to Ryno Music
 
-Thank you for your interest in contributing to **Ryno Music** ([`ikykalok/Ryno-App`](https://github.com/ikykalok/Ryno-App))! Contributions of bug reports, feature suggestions, translations, custom icons, and pull requests are always welcome.
+Thank you for helping improve **Ryno Music** ([`ikykalok/Ryno-App`](https://github.com/ikykalok/Ryno-App))! Bug reports, performance fixes, translations, custom icons, and well-tested pull requests are welcome.
 
-By participating in this project, you agree to abide by our [Code of Conduct](./CODE_OF_CONDUCT.md).
+By participating in this repository, you agree to follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
 ---
 
-## Ways to Contribute
+## Reporting Bugs & Suggesting Features
 
-### Reporting Bugs
-Before opening a new issue, please search existing [GitHub Issues](https://github.com/ikykalok/Ryno-App/issues) to avoid duplicates. When filing a bug report, include:
-- **Ryno Music version** (e.g., `v1.4.15`)
+Before opening a new issue, search existing [GitHub Issues](https://github.com/ikykalok/Ryno-App/issues) to avoid duplicates. When filing a report, please include:
+
+- **Ryno Music version** (e.g., `v1.4.17`)
 - **Device model & Android version** (e.g., Pixel 8, Android 15)
-- **Clear steps to reproduce** the issue
+- **Clear steps to reproduce**
 - **Expected vs. actual behavior**
-- **Relevant logs or screenshots** (ensure no personal tokens or credentials are included)
+- **Relevant logcat / crash details** (redact any personal cookies, tokens, or credentials)
 
-### Suggesting Features, Icons, or Translations
-- Open a feature request on [GitHub Issues](https://github.com/ikykalok/Ryno-App/issues) or discuss ideas in the [Telegram Community](https://t.me/Tero_music1).
-- Describe the use case clearly and explain how it improves the listening or customization experience.
+For feature requests, translations, or icon ideas, open an issue on **[GitHub Issues](https://github.com/ikykalok/Ryno-App/issues)**.
 
 ---
 
-## Local Development Setup
+## Local Development Stack
 
-### Prerequisites
-- **JDK 21** (Temurin / OpenJDK)
-- **Android Studio** (recent stable release)
-- **Android SDK** (`compileSdk = 37`, `minSdk = 26`, `targetSdk = 36`)
-- **Android NDK** `28.2.13676358` & **CMake** `3.22.1`
-- **Gradle Wrapper** (`9.9.3`, included in the repository)
+Verify your environment matches the repository build configuration:
 
-### Clone & Build
+- **JDK:** 21 (Temurin / OpenJDK)
+- **Gradle Wrapper:** `9.9.3` (included)
+- **Kotlin:** `2.5.0` · **Android Gradle Plugin:** `9.0.0`
+- **Android SDK:** `compileSdk = 37`, `minSdk = 26`, `targetSdk = 36`
+- **Native Tooling:** Android **NDK `28.2.13676358`** & **CMake `3.22.1`** (required by `:usbaudio` and native modules)
+
 ```bash
 git clone https://github.com/ikykalok/Ryno-App.git
 cd Ryno-App
 ```
 
-Run resource verification, Kotlin compilation, and unit tests:
+### Verification & Release Build Commands
+
 ```bash
-# Windows
-.\gradlew.bat :app:processArm64FossReleaseResources :app:compileArm64FossReleaseKotlin testArm64FossReleaseUnitTest
+# 1. Verify manifest, resource linking & release Kotlin compilation (fast check)
+./gradlew :app:processArm64FossReleaseMainManifest :app:processArm64FossReleaseResources :app:compileArm64FossReleaseKotlin --no-daemon
 
-# Linux / macOS
-./gradlew :app:processArm64FossReleaseResources :app:compileArm64FossReleaseKotlin testArm64FossReleaseUnitTest
-```
+# 2. Run unit tests (e.g., innertube & app tests)
+./gradlew :innertube:testDebugUnitTest :app:testArm64FossDebugUnitTest --no-daemon
 
-Build a release APK locally:
-```bash
-# Windows
-.\gradlew.bat assembleArm64FossRelease
-
-# Linux / macOS
+# 3. Build signed arm64 FOSS release APK (outputs to output/Ryno Music v.<versionName>.apk)
 ./gradlew assembleArm64FossRelease
 ```
 
+*(On Windows PowerShell/CMD, replace `./gradlew` with `.\gradlew.bat`.)*
+
 ---
 
-## Code Style & Pull Request Checklist
+## Pull Request & Architecture Guidelines
 
-- Follow standard **Kotlin** and **Jetpack Compose** conventions (`ktlint` / `.editorconfig` formatting).
-- Keep changes focused and well-scoped; avoid unrelated refactoring in feature or bug-fix PRs.
-- Write clear, descriptive commit messages.
-- **Never commit** `.apk` binaries, `output/` artifacts, `.jks` / `.keystore` signing files, `keystore.properties`, `local.properties`, or API tokens/secrets.
-- Ensure all code is compatible with the **[GNU General Public License v3.0](./LICENSE)**.
-- Verify `:app:processArm64FossReleaseResources` and Kotlin compilation succeed before opening a pull request.
+1. **Preserve Core Ryno Music Architecture & Customization:**
+   - Keep `com.ikykalok.RynoMusic`, **Ryno Music** / **Ryno Wrapped** branding, `https://music.itsalok.in`, and the in-app updater pointed to `ikykalok/Ryno-App`.
+   - Do **not** alter the classic 4-item Bottom Navigation Bar (`Home`, `Search`, `Library`, `More options` with `Podcast`), the classic MiniPlayer layout, the top `Now Playing` player header, the top-bar Recognize Music placement, or the built-in `https://saavn.itsalok.in` extension support unless explicitly discussed in an issue.
+   - Maintain **GPL-3.0** attribution in `README.md` when adapting open-source code or algorithms.
+2. **Code Quality:**
+   - Follow standard Kotlin and Jetpack Compose conventions (`val` over `var`, state hoisting, `@Immutable`/`@Stable` models where appropriate).
+   - Keep PRs focused and scoped; avoid unrelated formatting churn.
+3. **Never Commit Binaries or Secrets:**
+   - Never commit `*.apk`, `*.aab`, `output/`, `*.jks`, `*.keystore`, `keystore.properties`, `local.properties`, temporary scripts, or PATs/API keys.
+4. **License Compliance:**
+   - All contributions must be compatible with the **[GNU General Public License v3.0](./LICENSE)**.
